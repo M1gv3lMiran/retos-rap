@@ -1,0 +1,102 @@
+Authentication-Results: mx01.mli-iberia.example; spf=fail (sender IP is 185.203.117.44) smtp.mailfrom=transportes-delta.example; dkim=fail (body hash did not verify) header.d=mli-iberia.example; dmarc=fail action=quarantine header.from=mli-iberia.example
+Received: from mx01.mli-iberia.example (10.20.4.11) by imap.mli-iberia.example with LMTP id 9c41ab2f; Mon, 9 Feb 2026 08:14:31 +0100
+Received: from mail-out-3.transportes-delta.example (185.203.117.44) by mx01.mli-iberia.example with ESMTPS id 7de104aa; Mon, 9 Feb 2026 08:14:29 +0100
+Authentication-Results: mail.mli-iberia.example; spf=pass smtp.mailfrom=mli-iberia.example; dkim=pass header.d=mli-iberia.example; dmarc=pass
+Received: from PC-OPERACIONES (localhost [127.0.0.1]) by mail-out-3.transportes-delta.example with SMTP id 0011ffab; Mon, 9 Feb 2026 08:14:22 +0100
+Return-Path: <bounce+mli@transportes-delta.example>
+X-Originating-IP: [185.203.117.44]
+X-Mailer: Microsoft Outlook 16.0
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mli-iberia.example; s=selector1; t=1770621262; h=from:to:subject:date; bh=8Kx2pQ0mJf5nR7vC1sYtA9wEuZbD4hLg6iN3oXkP=; b=Qd7mVx1sLpA0cRt9YbGf2NhJuK4iEwZ8oX3vB6nDlS5aTgMrCyPqI1fHkW0jU2eOx
+From: Sistemas MLI <sistemas@mli-iberia.example>
+To: R. Belmonte <rbelmonte@mli-iberia.example>
+Subject: [ACCION REQUERIDA] Actualizacion de plantillas de operaciones
+Date: Mon, 09 Feb 2026 08:14:22 +0100
+Message-ID: <20260209071422.4f19c2@mail.mli-iberia.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8700537995221216626=="
+
+--===============8700537995221216626==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Buenos días,
+
+Adjunto el aviso con las plantillas revisadas de operaciones. Es necesario que
+lo abra y habilite el contenido antes del cierre de turno de hoy, para que el
+registro de manifiestos de la terminal quede alineado con el nuevo formato.
+
+Si tiene cualquier duda, responda directamente a este correo.
+
+Un saludo,
+
+Departamento de Sistemas
+Maritime Logistics Iberia, S.L.
+
+--===============8700537995221216626==
+Content-Type: application/vnd.ms-word.document.macroEnabled.12
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Aviso_Operaciones_MLI.docm"
+MIME-Version: 1.0
+
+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
+
+--===============8700537995221216626==--

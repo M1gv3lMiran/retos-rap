@@ -1,0 +1,31 @@
+CENTRO DE CONTROL DE TRAFICO MARITIMO — CORREDOR DEL ESTRECHO
+==============================================================
+
+Captura ....... corredor_estrecho.pcap
+Periodo ....... 2026-02-14 02:00Z – 03:20Z
+Origen ........ receptor AIS de la estacion costera, retransmision UDP en claro
+Puerto ........ 10110/udp (NMEA 0183 sobre UDP, sentencias !AIVDM)
+
+Motivo del analisis
+-------------------
+El sistema AIS del corredor portuario registra la posicion de un buque que no
+figura en ningun registro legitimo. Se sospecha inyeccion de posicion
+falsificada para forzar una maniobra evasiva del convoy.
+
+Material adjunto
+----------------
+  corredor_estrecho.pcap   Captura completa, sin filtrar.
+  registro_buques.csv      Buques con derecho a transitar el corredor esa noche.
+
+Advertencias del operador
+-------------------------
+El enlace de radio del receptor tiene ruido: SIEMPRE hay algunas tramas con la
+suma de verificacion NMEA mal calculada. Descartarlas es rutina, no hallazgo.
+
+La inyeccion, si existe, es una trama BIEN FORMADA. Lo que no cuadra en ella no
+es el formato.
+
+Objetivo
+--------
+Identificar el buque fantasma. Su MMSI, normalizado, constituye la flag en
+formato T4C{MMSI_<numero>_FANTASMA}.

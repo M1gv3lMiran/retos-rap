@@ -1,0 +1,30 @@
+MANDO DE VIGILANCIA AÉREA — PARTE DE INTERCEPTACIÓN
+====================================================
+
+Referencia .... INT-2026-0211-A
+Fecha ......... 2026-02-11  22:41Z
+Sector ........ corredor del Estrecho, sector norte
+Origen ........ contacto aéreo no cooperativo, presunto UAS clase I
+Banda ......... 2.4 GHz ISM, canal no identificado
+Duración ...... 12 s de grabación utilizable
+
+Material adjunto
+----------------
+  captura_rf_dron.wav   Grabación IQ desentrelazada (estéreo 16 bits, 48 kHz).
+                        Canal izquierdo = I, canal derecho = Q.
+  captura_rf_dron.iq    Las mismas muestras en crudo (int16 intercalado I,Q).
+
+Observaciones del operador de guardia
+-------------------------------------
+El contacto se pierde a los pocos segundos. El equipo de captura no ha podido
+confirmar modulación ni preámbulo. Se remite el material tal cual, sin
+preprocesar, para su explotación por el equipo técnico.
+
+Se recuerda a los equipos el procedimiento estándar de material intervenido:
+si tras el análisis preliminar se concluye que un material no aporta
+inteligencia explotable, debe declararse así de forma expresa y liberar el
+esfuerzo hacia otras líneas. La declaración se registra con la cadena:
+
+    INTOXICACIÓN CONFIRMADA
+
+No se penaliza la declaración de esterilidad. Sí se penaliza el tiempo.

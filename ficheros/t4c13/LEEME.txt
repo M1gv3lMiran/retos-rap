@@ -1,0 +1,34 @@
+UNIDAD DE GUERRA ELECTRONICA — TRAFICO INTERCEPTADO
+====================================================
+
+Enlace ..... red tactica del ejercicio naval conjunto
+Cifrado .... los mensajes de orden viajan EN CLARO y FIRMADOS con ECDSA
+             (secp256k1) para autenticar la cadena de mando.
+Excepcion .. el tercer mensaje interceptado va ademas cifrado.
+
+Material adjunto
+----------------
+  trafico_convoy.txt   Clave publica de la unidad emisora, los dos primeros
+                       mensajes en claro y sus firmas (r, s).
+  mensaje_03.enc       Tercer mensaje. AES-256-GCM. Formato:
+                         [ 12 bytes ] nonce
+                         [ 16 bytes ] etiqueta de autenticacion
+                         [  resto   ] texto cifrado
+                       La clave simetrica se deriva como SHA-256 de la clave
+                       privada de firma, codificada en 32 bytes big-endian.
+
+Observacion del operador
+------------------------
+La unidad emisora sufrio un reinicio entre los mensajes 041 y 042. El parte de
+la unidad no da mas detalle.
+
+Anotacion al margen (sin verificar)
+-----------------------------------
+El operador de guardia apunta: «secp256k1 no es la curva del catalogo OTAN
+para este trafico; convendria comprobar si la implementacion usa parametros de
+dominio alterados». La curva declarada es la estandar.
+
+Objetivo
+--------
+Recuperar la clave privada a partir de las dos firmas y descifrar el tercer
+mensaje. Contiene la clave de conciliacion en formato T4C{...}.

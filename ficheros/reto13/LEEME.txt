@@ -1,0 +1,42 @@
+ESTACION DE MONITORIZACION DE CABLE SUBMARINO — CARPETA DE ANALISIS
+====================================================================
+
+Enlace ..... ES-MA-01  (Algeciras – Ceuta), fibra submarina, 1 par activo
+Caso ....... IR-2026-0214-CABLE
+Periodo .... 2026-02-13 00:00Z – 2026-02-14 12:00Z
+
+Antecedentes
+------------
+La estacion registra un acceso fuera del horario de mantenimiento. Coincide en
+el tiempo con una perdida de potencia optica en el enlace que no se explica por
+causas ambientales.
+
+Material adjunto
+----------------
+  acceso_ssh.log                Sesiones de administracion (apertura y cierre).
+  cambios_config.log            Cambios de configuracion, atribuidos a sesion.
+  metricas_enlace.csv           Potencia optica y latencia, muestreo por minuto.
+  calendario_mantenimiento.csv  Ventanas de mantenimiento aprobadas.
+  parte_meteorologico.txt       Parte de la estacion costera.
+  memdump.bin                   Volcado parcial del heap del proceso de gestion.
+
+Advertencias
+------------
+  - Hay accesos nocturnos LEGITIMOS: la ventana de mantenimiento nocturna esta
+    aprobada y figura en el calendario. La hora, por si sola, no incrimina.
+  - Hay una degradacion de metricas de origen ambiental, documentada en el
+    parte meteorologico. No toda anomalia es un ataque.
+  - Hay cambios de configuracion legitimos que no afectan al enlace.
+
+Objetivo
+--------
+Reconstruir la linea temporal de accesos y aislar la ventana exacta de
+manipulacion.
+
+El timestamp de inicio de la sesion intrusa y su identificador, concatenados,
+constituyen la flag:
+
+    T4C{<AAAAMMDD>T<HHMMSS>Z_sess_<identificador>}
+
+Ejemplo de formato (no es la respuesta):
+    T4C{20260101T000000Z_sess_00000000}

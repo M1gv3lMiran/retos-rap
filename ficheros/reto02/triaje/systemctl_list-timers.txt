@@ -1,0 +1,10 @@
+NEXT                        LEFT       LAST                        PASSED   UNIT                   ACTIVATES
+Sat 2026-02-14 06:31:44 UTC 12min left Sat 2026-02-14 06:16:44 UTC 2min ago naval-syncd.timer      naval-syncd.service
+Sat 2026-02-14 07:00:00 UTC 41min left Sat 2026-02-14 06:00:00 UTC 18min ago logrotate.timer       logrotate.service
+Sun 2026-02-15 00:00:00 UTC 17h left   Sat 2026-02-14 00:00:00 UTC 6h ago   fstrim.timer          fstrim.service
+
+3 timers listed.
+
+# NOTA DEL ANALISTA: el volcado se tomo con el sistema ya alterado. No damos por
+# buena esta salida: el binario podria estar filtrando lo que muestra systemctl.
+# Sirve como hipotesis, no como conclusion. Hay que sacarlo del propio binario.

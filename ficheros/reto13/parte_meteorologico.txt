@@ -1,0 +1,14 @@
+ESTACION COSTERA PUNTA CARNERO — PARTE METEOROLOGICO
+=====================================================
+
+2026-02-13 18:00Z  Viento de levante, 28 nudos, rachas de 41.
+2026-02-13 20:10Z  Mar gruesa. Aviso a la navegacion menor.
+2026-02-13 20:30Z  Se registra vibracion anomala en el pozo de amarre del
+                   cable ES-MA-01. Efecto conocido sobre la potencia optica
+                   del enlace: atenuacion transitoria de hasta 2 dB.
+2026-02-13 21:40Z  Amaina. Vibracion dentro de valores normales.
+2026-02-14 03:00Z  Calma. Viento flojo variable, 6 nudos. Mar rizada.
+2026-02-14 06:00Z  Sin incidencias.
+
+NOTA: la atenuacion registrada entre las 20:15Z y las 21:30Z del dia 13 es de
+origen ambiental y esta explicada por este parte.

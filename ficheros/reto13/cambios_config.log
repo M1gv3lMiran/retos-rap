@@ -1,0 +1,8 @@
+timestamp,sesion,parametro,valor_anterior,valor_nuevo
+2026-02-13T09:14:27Z,3b7e2201,umbral_alarma_potencia_dbm,-24.0,-24.5
+2026-02-13T09:33:50Z,3b7e2201,intervalo_muestreo_s,60,60
+2026-02-13T23:02:31Z,7f0a5b64,perfil_compensacion_dispersion,auto,auto
+2026-02-13T23:19:04Z,7f0a5b64,retencion_registros_dias,30,90
+2026-02-14T03:19:12Z,a91f4c7e,amplificador_edfa_ganancia_db,18.0,6.5
+2026-02-14T03:21:40Z,a91f4c7e,traps_snmp_destino,10.12.4.9,0.0.0.0
+2026-02-14T07:38:55Z,0e93aa47,umbral_alarma_potencia_dbm,-24.5,-24.0

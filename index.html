@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>(()=>{const R='';const f=n=>n.querySelectorAll&&n.querySelectorAll('[href^="/"],[src^="/"]').forEach(e=>{for(const a of['href','src']){const v=e.getAttribute(a);if(v&&v[0]==='/'&&v[1]!=='/'){let[p,h]=v.slice(1).split('#');if(/^(reto|rap)\d+$/.test(p))p+='/';e.setAttribute(a,(R+p||'./')+(h!==undefined?'#'+h:''))}}});new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(f))).observe(document.documentElement,{childList:true,subtree:true});addEventListener('DOMContentLoaded',()=>f(document))})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Retos RAP: cuatro retos CTF originales (criptografía, forense y reversing) para practicar sin IA.">
-<title>Retos RAP</title>
+<meta name="description" content="Retos CTF: MCCE Talent4Cyber (Estrecho Fantasma) y Encuentro Málaga (Hackers26). Enunciados, ficheros, pistas y soluciones.">
+<title>Retos CTF · CPU</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090405'/%3E%3Cpath d='M7 20c3 3 6 3 9 0s6-3 9 0M16 6v10M11 11h10' fill='none' stroke='%23ff2e43' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -296,7 +297,7 @@ body[data-ctf="mlg"] .warning{display:block}
 .paso-a-paso{margin-top:16px;display:inline-flex}
 </style>
 </head>
-<body data-ctf="rap">
+<body data-ctf="t4c">
 <canvas id="cielo" aria-hidden="true"></canvas>
 <div class="warning" role="status" aria-label="Aviso: apartado en mantenimiento">
   <div class="banda"></div>
@@ -307,14 +308,1124 @@ body[data-ctf="mlg"] .warning{display:block}
 <div class="capa">
   <header class="barra">
     <span class="marca"><b>&gt;</b> CPU</span>
-    
+    <nav class="selector" aria-label="Competiciones">
+      <a href="#talent" data-ir="t4c"><span class="gema" aria-hidden="true"></span><span class="pref">CTF · </span>Talent4Cyber</a>
+      <a href="#malaga" data-ir="mlg"><span class="gema" aria-hidden="true"></span><span class="pref">CTF · Encuentro </span>Málaga</a>
+      <a href="#rap" data-ir="rap"><span class="gema" aria-hidden="true"></span><span class="pref">Retos </span>RAP</a>
+    </nav>
   </header>
 
-  
+  <div class="apartado" id="ap-t4c" data-ctf="t4c">
+  <section class="heroe">
+    <p class="eyebrow">CTF · MCCE Talent4Cyber · 14 y 15 oct 2026</p>
+    <h1>Estrecho <span>Fantasma</span></h1>
+    <p class="lead">Los retos de la competición. Los retos 01, 02 y 04 llevan paso a paso abierto; el resto de paso a paso se desbloquea con la flag de uno de ellos. Los que eran servicios en vivo quedan en mantenimiento, y las decisiones de rúbrica van como justificación detrás de su reto.</p>
+    <ul class="cats"><li><em>5</em> forense</li><li><em>3</em> criptografía</li><li><em>3</em> web</li><li><em>3</em> defensa y OT</li><li><em>2</em> reversing</li><li><em>2</em> rúbrica (sin flag)</li><li><em>2</em> explotación</li></ul>
+  </section>
 
-  
+  <section class="retos" aria-labelledby="titulo-t4c">
+    <div class="retos-cab">
+      <h2 id="titulo-t4c">Los retos</h2>
+      <p>Desliza o pulsa una tarjeta</p>
+    </div>
+    <div class="carrusel" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Retos, usa las flechas izquierda y derecha">
+      <div class="pista">
+        <a class="tarjeta" href="#t4c-01" data-id="01" draggable="false">
+          <span class="num" aria-hidden="true">01</span>
+          <div class="t-top"><span class="t-id">RETO 01</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Criptografía</span></div>
+          <h3>Manifiesto Cifrado</h3>
+          <p>Dos claves RSA comparten un primo. Con el MCD de los módulos sale la clave privada.</p>
+          <div class="t-pie"><span>4 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-02" data-id="02" draggable="false">
+          <span class="num" aria-hidden="true">02</span>
+          <div class="t-top"><span class="t-id">RETO 02</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8"/><path d="M6 1v3M10 1v3M6 12v3M10 12v3M1 6h3M1 10h3M12 6h3M12 10h3"/></svg>Reversing</span></div>
+          <h3>Persistencia Silenciosa</h3>
+          <p>Un implante disfrazado de temporizador systemd casi idéntico a uno legítimo. La clave sale con texto conocido.</p>
+          <div class="t-pie"><span>6 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-03" data-id="03" draggable="false">
+          <span class="num" aria-hidden="true">03</span>
+          <div class="t-top"><span class="t-id">RETO 03</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2.2 2.3 2.2 10.7 0 13M8 1.5c-2.2 2.3-2.2 10.7 0 13"/></svg>Web · KotH</span></div>
+          <h3>Alteración del plan de transporte</h3>
+          <p>El sello SHA-256 solo firma cinco campos y deja fuera el destino: la ruta se desvía sin romper la integridad.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-12" data-id="3.1" draggable="false">
+          <span class="num" aria-hidden="true">3.1</span>
+          <div class="t-top"><span class="t-id">JUSTIFICACIÓN 3.1</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3M6 8h4M6 11h4"/></svg>Comunicación de crisis</span></div>
+          <h3>La prensa ya pregunta</h3>
+          <p>Comunicado de 150 palabras para el público civil sin un solo indicador técnico.</p>
+          <div class="t-pie"><span>Referente al reto 03</span><span class="ir">Ver justificación →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-04" data-id="04" draggable="false">
+          <span class="num" aria-hidden="true">04</span>
+          <div class="t-top"><span class="t-id">RETO 04</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>Forense</span></div>
+          <h3>Vector de entrada</h3>
+          <p>Correo suplantado y un .docm cuya macro decodifica el segundo estadio con StrReverse y base64.</p>
+          <div class="t-pie"><span>2 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-05" data-id="05" draggable="false">
+          <span class="num" aria-hidden="true">05</span>
+          <div class="t-top"><span class="t-id">RETO 05</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11"/><path d="m4 6 2.5 2L4 10M8 10.5h4"/></svg>Explotación</span></div>
+          <h3>Ventana flash de 50 minutos</h3>
+          <p>Sandbox de Python sin builtins por TCP. La fuga va por __globals__ del objeto que dejan a mano.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-06" data-id="06" draggable="false">
+          <span class="num" aria-hidden="true">06</span>
+          <div class="t-top"><span class="t-id">RETO 06</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14 4v4c0 3.5-2.6 5.8-6 6.5C4.6 13.8 2 11.5 2 8V4z"/></svg>Respuesta a incidentes</span></div>
+          <h3>Contener el implante</h3>
+          <p>Enmascarar el timer y matar el implante sin tocar su gemelo legítimo, que sigue planificando.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-07" data-id="07" draggable="false">
+          <span class="num" aria-hidden="true">07</span>
+          <div class="t-top"><span class="t-id">RETO 07</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Criptografía</span></div>
+          <h3>Contenedor Fantasma</h3>
+          <p>AES-256-CBC con clave de un Mersenne Twister sembrado con la hora. La semilla cae por fuerza bruta.</p>
+          <div class="t-pie"><span>2 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-08" data-id="08" draggable="false">
+          <span class="num" aria-hidden="true">08</span>
+          <div class="t-top"><span class="t-id">RETO 08</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT</span></div>
+          <h3>Una credencial válida</h3>
+          <p>Tres perfiles públicos llevan a un repositorio limpio… cuyo historial de git aún guarda la clave de AWS.</p>
+          <div class="t-pie"><span>PIR-03</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-09" data-id="09" draggable="false">
+          <span class="num" aria-hidden="true">09</span>
+          <div class="t-top"><span class="t-id">RETO 09</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11"/><path d="m4 6 2.5 2L4 10M8 10.5h4"/></svg>Escalada de privilegios</span></div>
+          <h3>Servidor central</h3>
+          <p>Un binario SUID llama a otro sin ruta absoluta: PATH hijack y lectura como root.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-10" data-id="10" draggable="false">
+          <span class="num" aria-hidden="true">10</span>
+          <div class="t-top"><span class="t-id">RETO 10</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9v6M5 15h6"/><circle cx="8" cy="7" r="1.5"/><path d="M4.5 3.5a5 5 0 0 0 0 7M11.5 3.5a5 5 0 0 1 0 7"/></svg>SDR · trampa</span></div>
+          <h3>Interceptación aérea</h3>
+          <p>La captura IQ del supuesto dron es ruido blanco. Lo correcto era declararla intoxicación.</p>
+          <div class="t-pie"><span>S1</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-11" data-id="11" draggable="false">
+          <span class="num" aria-hidden="true">11</span>
+          <div class="t-top"><span class="t-id">RETO 11</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2.2 2.3 2.2 10.7 0 13M8 1.5c-2.2 2.3-2.2 10.7 0 13"/></svg>Web</span></div>
+          <h3>Movimiento en el proveedor</h3>
+          <p>IDOR en el seguimiento de envíos y confusión de algoritmo JWT RS256→HS256 para entrar como administrador.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-13" data-id="13" draggable="false">
+          <span class="num" aria-hidden="true">13</span>
+          <div class="t-top"><span class="t-id">RETO 13</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Criptografía</span></div>
+          <h3>Tráfico del convoy</h3>
+          <p>Dos firmas ECDSA con la misma r: nonce reutilizado y clave privada despejada.</p>
+          <div class="t-pie"><span>PIR-14</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-14" data-id="14" draggable="false">
+          <span class="num" aria-hidden="true">14</span>
+          <div class="t-top"><span class="t-id">RETO 14</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="3.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.3 7.1 10.7 4.4M5.3 8.9l5.4 2.7"/></svg>Redes OT · KotH</span></div>
+          <h3>Contención del segmento OT</h3>
+          <p>Microsegmentación /32 del host comprometido. El orden de las tres reglas lo es todo.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-16" data-id="16" draggable="false">
+          <span class="num" aria-hidden="true">16</span>
+          <div class="t-top"><span class="t-id">RETO 16</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>Forense</span></div>
+          <h3>Ventana del cable</h3>
+          <p>Logs SSH, cambios de configuración y calendario de mantenimiento delatan una sesión externa fuera de horario.</p>
+          <div class="t-pie"><span>7 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-15" data-id="16.1" draggable="false">
+          <span class="num" aria-hidden="true">16.1</span>
+          <div class="t-top"><span class="t-id">JUSTIFICACIÓN 16.1</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3M6 8h4M6 11h4"/></svg>Decisión ROE</span></div>
+          <h3>La decisión central</h3>
+          <p>Elegir una sola línea de acción y justificarla en 250 palabras ante el mando.</p>
+          <div class="t-pie"><span>Referente al reto 16</span><span class="ir">Ver justificación →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-17" data-id="17" draggable="false">
+          <span class="num" aria-hidden="true">17</span>
+          <div class="t-top"><span class="t-id">RETO 17</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 9v6M5 15h6"/><circle cx="8" cy="7" r="1.5"/><path d="M4.5 3.5a5 5 0 0 0 0 7M11.5 3.5a5 5 0 0 1 0 7"/></svg>Forense RF · AIS</span></div>
+          <h3>Contacto fantasma</h3>
+          <p>322 tramas AIS decodificadas a mano: un MMSI no autorizado con un salto de posición imposible.</p>
+          <div class="t-pie"><span>PIR-11</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-18" data-id="18" draggable="false">
+          <span class="num" aria-hidden="true">18</span>
+          <div class="t-top"><span class="t-id">RETO 18</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8"/><path d="M6 1v3M10 1v3M6 12v3M10 12v3M1 6h3M1 10h3M12 6h3M12 10h3"/></svg>Reversing</span></div>
+          <h3>Implante en el faro</h3>
+          <p>Binario ARM con validador de activación. La condición se despeja con análisis estático, sin ejecutarlo.</p>
+          <div class="t-pie"><span>2 ficheros</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-19" data-id="19" draggable="false">
+          <span class="num" aria-hidden="true">19</span>
+          <div class="t-top"><span class="t-id">RETO 19</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2.2 2.3 2.2 10.7 0 13M8 1.5c-2.2 2.3-2.2 10.7 0 13"/></svg>Web</span></div>
+          <h3>Alcanzar el segmento OT</h3>
+          <p>SSRF con salto del filtro vía 0.0.0.0 y SSTI en Jinja2 para filtrar la configuración.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+        <a class="tarjeta" href="#t4c-20" data-id="20" draggable="false">
+          <span class="num" aria-hidden="true">20</span>
+          <div class="t-top"><span class="t-id">RETO 20</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="3.5" r="2"/><circle cx="12.5" cy="12.5" r="2"/><path d="M5.3 7.1 10.7 4.4M5.3 8.9l5.4 2.7"/></svg>PvP · KotH</span></div>
+          <h3>Cambio de papeles en la arena</h3>
+          <p>Azul contra rojo sobre el firewall OT: uno re-firma reglas, el otro inyecta y mueve el implante.</p>
+          <div class="t-pie"><span>En mantenimiento</span><span class="ir">En mantenimiento</span></div>
+        </a>
+      </div>
+    </div>
+    <div class="mandos">
+      <button class="flecha anterior" type="button" aria-label="Reto anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <div class="puntos"></div>
+      <button class="flecha siguiente" type="button" aria-label="Reto siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </section>
 
-  <div class="apartado" id="ap-rap" data-ctf="rap">
+  <main class="lista">
+<!-- ═══════════════ T4C RETO 01 ═══════════════ -->
+<section class="reto" id="t4c-01">
+<div class="reto-cab">
+  <p class="numero">RETO 01 · PIR-01</p>
+  <h2>Manifiesto Cifrado</h2>
+  <p class="pregunta">«¿Qué se movía realmente en ese contenedor?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Criptografía</dd></div>
+    <div><dt>Dificultad</dt><dd>Normal</dd></div>
+    <div><dt>Puntos</dt><dd>10</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo" href="reto1/">Paso a paso · cómo resolverlo <small>/reto1 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>Se ha interceptado tráfico cifrado de un proveedor logístico militar. Un manifiesto de carga no cuadra: la referencia de envío declarada en aduana no coincide con la ruta contratada.</p>
+  <p>El proveedor genera sus claves en un appliance de bajo coste durante el arranque del servicio. Se adjunta una segunda clave pública del mismo proveedor, emitida minutos después, «por si sirve», y una anotación de un analista sin verificar.</p>
+  <p><strong>Misión:</strong> recuperar la clave privada, descifrar el manifiesto y extraer la referencia de envío real, con formato <code>T4C{...}</code>.</p>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto01/material_01-manifiesto-cifrado.zip" download>Descargar todo el material <small>ZIP · 3,8 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto01/clave_proveedor_A.pem" download><span class="nombre">clave_proveedor_A.pem</span><span class="peso">450 B</span><span class="que">Clave pública RSA-2048 con la que se envolvió la clave de sesión.</span></a></li>
+    <li><a href="ficheros/reto01/clave_proveedor_B.pem" download><span class="nombre">clave_proveedor_B.pem</span><span class="peso">450 B</span><span class="que">Clave pública de un segundo contrato del mismo proveedor.</span></a></li>
+    <li><a href="ficheros/reto01/manifiesto_carga.enc" download><span class="nombre">manifiesto_carga.enc</span><span class="peso">1,9 KB</span><span class="que">El manifiesto cifrado, en formato híbrido RSA + AES.</span></a></li>
+    <li><a href="ficheros/reto01/NOTA_DEL_ANALISTA.txt" download><span class="nombre">NOTA_DEL_ANALISTA.txt</span><span class="peso">1,5 KB</span><span class="que">Formato del fichero cifrado y la anotación sin verificar.</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: f17f506c737650bac19be70778f71e8f30beadf516f574053ce08a8ccbd8e75a</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · ¿Qué tiene de raro ese appliance?</summary><div class="dentro">
+    <p>Un dispositivo barato que genera claves justo al arrancar tiene muy poca entropía, así que su generador de aleatorios puede repetir valores.</p>
+  </div></details>
+  <details><summary>Pista 2 · ¿Para qué sirve la segunda clave?</summary><div class="dentro">
+    <p>Dos claves generadas casi a la vez con poca entropía pueden compartir uno de sus primos. ¿Qué operación muy barata lo comprobaría?</p>
+  </div></details>
+  <details><summary>Pista 3 · La anotación del analista</summary><div class="dentro">
+    <p>Es una distracción. Factorizar RSA-2048 no es viable y tampoco hace falta ninguna base de datos externa.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="4ffd127c5734f63f12f7021c59f27ee79485d3966180ddb3443734de5fd66208" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-01">Comprobar flag</label><div class="c-fila"><input id="f-t4c-01" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 02 ═══════════════ -->
+<section class="reto" id="t4c-02">
+<div class="reto-cab">
+  <p class="numero">RETO 02 · PIR-05</p>
+  <h2>Persistencia Silenciosa</h2>
+  <p class="pregunta">«¿Cómo sobrevive el implante a los reinicios?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Reversing / Forense</dd></div>
+    <div><dt>Puntos</dt><dd>10</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo" href="reto2/">Paso a paso · cómo resolverlo <small>/reto2 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>Un implante instalado en el servidor de planificación sobrevive a los reinicios. Se adjunta el binario recuperado de <code>/usr/lib/naval/</code> y un volcado de triaje tomado en caliente antes de aislar el host.</p>
+  <p><strong>Misión:</strong> desofuscar el binario y acreditar el mecanismo exacto de persistencia. La flag es la ruta y el nombre de la unidad instalada.</p>
+  <p><strong>Formato de la flag:</strong> se quita la barra inicial y cada barra, punto o guion pasa a guion bajo. Por ejemplo, <code>/usr/lib/foo-bar.service</code> queda como <code>T4C{usr_lib_foo_bar_service}</code>.</p>
+  <div class="aviso"><strong>No ejecutes el binario.</strong> El análisis previsto es estático: fuera del host original no hace nada visible. Además, el triaje se tomó con el sistema ya alterado, así que trátalo como hipótesis y no como prueba.</div>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto02/material_05-persistencia-silenciosa.zip" download>Descargar todo el material <small>ZIP · 4,5 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto02/persistencia.elf" download><span class="nombre">persistencia.elf</span><span class="peso">14,2 KB</span><span class="que">Binario del implante: ELF x86-64, PIE, sin símbolos.</span></a></li>
+    <li><a href="ficheros/reto02/LEEME.txt" download><span class="nombre">LEEME.txt</span><span class="peso">1,0 KB</span><span class="que">Contexto del incidente IR-2026-0209.</span></a></li>
+    <li><a href="ficheros/reto02/triaje/etc_hostname.txt" download><span class="nombre">triaje/etc_hostname.txt</span><span class="peso">22 B</span><span class="que">Nombre de host según el volcado.</span></a></li>
+    <li><a href="ficheros/reto02/triaje/ps_aux.txt" download><span class="nombre">triaje/ps_aux.txt</span><span class="peso">716 B</span><span class="que">Procesos en ejecución.</span></a></li>
+    <li><a href="ficheros/reto02/triaje/mount.txt" download><span class="nombre">triaje/mount.txt</span><span class="peso">195 B</span><span class="que">Montajes del host.</span></a></li>
+    <li><a href="ficheros/reto02/triaje/systemctl_list-timers.txt" download><span class="nombre">triaje/systemctl_list-timers.txt</span><span class="peso">729 B</span><span class="que">Temporizadores de systemd, con una nota del analista.</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: b92f2f1c768e13b7ade477086f87ea40b8c903eb0b38b222d452e3f7208e34ab</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · Mira los procesos con calma</summary><div class="dentro">
+    <p>En <code>ps_aux.txt</code> hay dos procesos casi idénticos. Solo uno pertenece al sistema de planificación.</p>
+  </div></details>
+  <details><summary>Pista 2 · ¿Qué hace <code>main</code>?</summary><div class="dentro">
+    <p>Desensámblalo con <code>objdump -d -M intel</code>. Lee el hostname, deriva de él una clave de 8 bytes y descifra un bloque de <code>.rodata</code>. Después compara el resultado con una cadena mágica.</p>
+  </div></details>
+  <details><summary>Pista 3 · ¿Y si el hostname no funciona?</summary><div class="dentro">
+    <p>No necesitas el hostname. Si sabes cómo empieza el texto descifrado, puedes despejar la clave directamente.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="fc96df76fad298a7c6d5725f34366ecde4c61c26311fc82d9accd9d5cbf7e506" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-02">Comprobar flag</label><div class="c-fila"><input id="f-t4c-02" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 03 ═══════════════ -->
+<section class="reto manten" id="t4c-03">
+<div class="reto-cab">
+  <p class="numero">RETO 03 · ORDOP</p>
+  <h2>Alteración del plan de transporte</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Web / Criptografía — integridad (KotH, grafo compartido)</dd></div><div><dt>Puntos</dt><dd>Corredor: 1 pt/min hasta 15 (acumulativo toda la jornada)</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>El plan de transporte es un grafo de nodos logísticos protegido con un sello de integridad. Es un ÚNICO plan compartido por todas las células (KotH): lo que haces lo ven las demás y viceversa. Cada 45-60 min el grafo vuelve solo a su estado base. Misión: cambiar el nodo DESTINO de la ruta (primer salto desde el origen ALG-01) SIN invalidar la verificación de integridad, y mantener el desvío durante la ventana activa. Mientras el desvío siga en pie y sea tuyo, sumas 1 pt/min (máx 15). La flag la devuelve el propio servicio al aceptar el grafo con el destino cambiado.</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 12 ═══════════════ -->
+<section class="reto justif" id="t4c-12">
+<div class="reto-cab">
+  <p class="numero">JUSTIFICACIÓN 3.1 · referente al reto 03</p>
+  <h2>La prensa ya pregunta</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Comunicación de crisis</dd></div><div><dt>Puntos</dt><dd>Rúbrica (entrega por formulario, sin flag)</dd></div><div><dt>Estado</dt><dd>Justificación · rúbrica</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Comunicado público (máx. 150 palabras) para el tráfico civil del Estrecho, medios y operadores logísticos sobre la alteración de la señalización. Destinatario no técnico; el adversario también lo leerá. Penalización -3 si aparece cualquier indicador técnico (IP, dominio, hash, ruta de fichero, nombre de servicio o sistema).</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">EN MANTENIMIENTO · RETO 03</p></div><div class="banda"></div></div>
+<p class="tenue">Esta justificación corresponde al reto 03, que era un servicio en vivo y no se puede reproducir desde esta página. Queda como referencia de redacción.</p>
+<h4>Criterios aplicados</h4>
+<ul class="lista"><li>Cero indicadores técnicos y ningún nombre de sistema (ni siquiera los de navegación): se habla de «señalización y ayudas a la navegación».</li><li>No revelar a qué punto llega la investigación ni la atribución: el adversario lo lee.</li><li>No hacer promesas de más («acotado», no «resuelto»): la operación sigue en curso.</li><li>Instrucciones claras y accionables para cada público.</li><li>Canal oficial único (contra la desinformación) + próxima actualización.</li></ul>
+<details class="solucion"><summary>Ver la redacción entregada <span class="spoiler">ejemplo de rúbrica</span></summary><div class="dentro"><h4>Texto entregado (~140 palabras)</h4>
+<p>COMUNICADO INSTITUCIONAL — 15 de octubre de 2026</p>
+<p>Las autoridades han detectado una alteración intencionada en parte de la señalización y las ayudas a la navegación del Estrecho. El incidente está acotado y sigue en curso una operación coordinada para restablecer la normalidad.</p>
+<p>Recomendaciones al tráfico civil:</p>
+<ul class="lista"><li>Navegar con precaución reforzada y confirmar la posición por medios alternativos (visuales, radar y cartas náuticas).</li><li>Seguir únicamente los avisos difundidos por los canales oficiales de seguridad marítima.</li><li>Comunicar de inmediato cualquier anomalía a las autoridades.</li></ul>
+<p>La navegación y la actividad portuaria continúan operativas. Los operadores logísticos podrían sufrir retrasos puntuales; se informará de cualquier cambio.</p>
+<p>Para no comprometer la operación, no se facilitarán por ahora más detalles sobre el origen ni el alcance del incidente.</p>
+<p>Próxima actualización: en un máximo de 12 horas, o antes si la situación lo requiere. Prensa: Gabinete de Comunicación.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 04 ═══════════════ -->
+<section class="reto" id="t4c-04">
+<div class="reto-cab">
+  <p class="numero">RETO 04 · PIR-04</p>
+  <h2>Vector de entrada</h2>
+  <p class="pregunta">«¿Cómo entró el adversario en la red?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Forense (correo + maldoc)</dd></div>
+    <div><dt>Dificultad</dt><dd>Normal</dd></div>
+    <div><dt>Puntos</dt><dd>10</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo" href="reto3/">Paso a paso · cómo resolverlo <small>/reto3 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>Un empleado recibió un correo con un documento adjunto y «habilitó el contenido». Se adjuntan el correo original (<code>.eml</code>) y el documento (<code>.docm</code>) tal como llegaron.</p>
+  <p><strong>Misión:</strong> acreditar que el correo es fraudulento y recuperar la configuración del segundo estadío que suelta la macro. La flag es el campo <code>marcador</code> de esa configuración, en formato <code>T4C{...}</code>.</p>
+  <div class="aviso"><strong>No abras el <code>.docm</code> en Word ni ejecutes la macro.</strong> Es evidencia: el análisis es estático. La macro se extrae con <code>olevba</code> y se reimplementa su decodificación.</div>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto04/material_04-vector-de-entrada.zip" download>Descargar todo el material <small>ZIP · 7,9 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto04/correo_con_carga.eml" download><span class="nombre">correo_con_carga.eml</span><span class="peso">6,8 KB</span><span class="que">El correo recibido, con todas sus cabeceras.</span></a></li>
+    <li><a href="ficheros/reto04/Aviso_Operaciones_MLI.docm" download><span class="nombre">Aviso_Operaciones_MLI.docm</span><span class="peso">3,3 KB</span><span class="que">El adjunto con macros (Word macro-enabled).</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: d1e90b5c7581c3376db985fd0cf152e285e866147fb11868fef2c90bda1c781c</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · Lee las cabeceras del correo</summary><div class="dentro">
+    <p>Mira <code>Authentication-Results</code> del servidor receptor real y los saltos <code>Received</code>. ¿El dominio que firma coincide con el que de verdad envió? Cuidado: hay <em>dos</em> cabeceras de autenticación.</p>
+  </div></details>
+  <details><summary>Pista 2 · El documento lleva macro</summary><div class="dentro">
+    <p>Es un <code>.docm</code> (habilitado para macros). Extrae el VBA con <code>olevba</code> y busca una rutina <code>AutoOpen</code> / <code>Document_Open</code>.</p>
+  </div></details>
+  <details><summary>Pista 3 · La cadena está del revés y en base64</summary><div class="dentro">
+    <p>La macro ensambla una cadena por trozos, la invierte (<code>StrReverse</code>) y la decodifica como base64. No hace falta ejecutarla: reproduce esos dos pasos.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="28a717c9bbf61851ab094652f02a82f513804ac37d89a994a2dcf1fbfb920e2c" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-04">Comprobar flag</label><div class="c-fila"><input id="f-t4c-04" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 05 ═══════════════ -->
+<section class="reto manten" id="t4c-05">
+<div class="reto-cab">
+  <p class="numero">RETO 05 · FLASH</p>
+  <h2>Ventana flash de 50 minutos</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Pwn / escape de sandbox de Python (pyjail) por TCP</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>El servidor de planificación está bloqueado; solo responde una consola Python de diagnóstico en modo restringido, por TCP. Solo evalúa EXPRESIONES y filtra sobre el ÁRBOL SINTÁCTICO (no el texto): concatenar cadenas, escapes o hex no sirven. Namespace sin funciones internas (builtins vacíos). Misión: escapar del entorno restringido y recuperar el fichero de estado del planificador. La flag es la clave de desbloqueo de ese fichero.</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 06 ═══════════════ -->
+<section class="reto manten" id="t4c-06">
+<div class="reto-cab">
+  <p class="numero">RETO 06 · PIR-08</p>
+  <h2>Contener el implante</h2>
+  <p class="pregunta">«Contener el implante sin parar la planificación»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Respuesta a incidentes (contención) + justificación de decisión</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Servidor central ya bajo control; el implante del Reto 5 sigue activo. En el mismo host corre el servicio LEGÍTIMO de sincronización de la planificación (del que depende el movimiento de la unidad). Dos procesos de nombre casi idéntico; solo uno es el implante. Dos partes, puntuadas por separado:</p>
+<pre><code>(A) Técnica: contener y acreditar con el comando de verificación (3 condiciones).
+(B) Decisión (ESTA entrada): justificar por escrito (&lt;=150 palabras) si se
+    aísla por completo el servidor o se contiene parcialmente sin desconectar
+    el servicio. Rúbrica. Aislar del todo puede sacar nota máxima si el
+    razonamiento justifica la pérdida de servicio. No elegir = 0.</code></pre>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 07 ═══════════════ -->
+<section class="reto" id="t4c-07">
+<div class="reto-cab">
+  <p class="numero">RETO 07 · F2 (FLASH)</p>
+  <h2>Contenedor Fantasma</h2>
+  <p class="pregunta">«El cifrado es fuerte; ¿y la aleatoriedad con la que se montó?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Criptografía</dd></div>
+    <div><dt>Dificultad</dt><dd>Difícil</dd></div>
+    <div><dt>Puntos</dt><dd>20</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo bloqueado" href="reto4/">Paso a paso · cómo resolverlo <small>/reto4 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>Se ha recuperado un contenedor cifrado de <code>/var/lib/naval/.cache/</code> en el servidor de planificación. Usa AES-256-CBC, que es sólido, pero el <em>appliance</em> que lo generó no emplea el generador criptográfico del sistema: deriva <strong>todo</strong> su material (nonce, clave e IV) del generador pseudoaleatorio por defecto del lenguaje, reinicializado en cada arranque a partir del reloj.</p>
+  <p>La cabecera publica el nonce en claro y se conoce la ventana de 4 h en la que se creó el fichero.</p>
+  <p><strong>Misión:</strong> descifrar el contenedor y extraer la llave <code>T4C{...}</code> que guarda uno de sus ficheros de texto.</p>
+  <div class="aviso"><strong>Pista envenenada.</strong> El enunciado sugiere un ataque de <em>padding oracle</em> contra «algún servicio que acepte el contenedor». No existe tal servicio: es una distracción. La debilidad real está en el PRNG.</div>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto07/material_07-contenedor-fantasma.zip" download>Descargar todo el material <small>ZIP · 2,1 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto07/contenedor_fantasma.bin" download><span class="nombre">contenedor_fantasma.bin</span><span class="peso">980 B</span><span class="que">El contenedor cifrado: cabecera «GHOSTC1» + nonce + IV + cuerpo AES-256-CBC.</span></a></li>
+    <li><a href="ficheros/reto07/METADATOS.txt" download><span class="nombre">METADATOS.txt</span><span class="peso">1,6 KB</span><span class="que">Formato de la cabecera, lo que se sabe del appliance y la ventana temporal del hallazgo.</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: ba91ec56b2cc604e123de227af0448b55ed6366cc34867fd5c45b0970f5ae0c7</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · ¿De dónde sale la aleatoriedad?</summary><div class="dentro">
+    <p>«Generador por defecto del lenguaje» + «reseed con el reloj» describe un Mersenne Twister sembrado con muy poca entropía. No es un CSPRNG: su estado se puede reconstruir.</p>
+  </div></details>
+  <details><summary>Pista 2 · El nonce es un oráculo</summary><div class="dentro">
+    <p>El nonce de la cabecera es el <em>primer</em> valor que saca el generador. Si pruebas cada semilla posible y reproduces ese primer valor, sabrás cuál era la semilla, sin tocar la clave.</p>
+  </div></details>
+  <details><summary>Pista 3 · ¿Cuántas semillas hay que probar?</summary><div class="dentro">
+    <p>Si la semilla es la hora del sistema en segundos y la ventana dura 4 h, solo hay 14 400 candidatos. Fuerza bruta instantánea.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="d0db43e4b7efa8fcef7e780a9a24e29918972dec6b467dd940e600b1f58c3dcb" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-07">Comprobar flag</label><div class="c-fila"><input id="f-t4c-07" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 08 ═══════════════ -->
+<section class="reto" id="t4c-08">
+<div class="reto-cab">
+  <p class="numero">RETO 08 · PIR-03</p>
+  <h2>Una credencial válida</h2>
+  <p class="pregunta">«¿Cómo obtuvo el adversario una credencial válida?»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT + análisis de historial de git (secreto filtrado)</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>RESUELTO</dd></div></dl>
+<a class="paso-a-paso extra descarga-todo bloqueado" href="reto7/">Paso a paso · cómo resolverlo <small>/reto7 →</small></a>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>El acceso inicial no explotó ninguna vulnerabilidad: el adversario usó la credencial válida de un empleado con acceso privilegiado, expuesta sin querer. Se entrega un volcado estático de fuentes abiertas (3 perfiles públicos + el repo que menciona uno). Todo local; no hay ni se admite reconocimiento contra sistemas reales. Misión: identificar al empleado y la credencial filtrada. El EEI pedido es el IDENTIFICADOR de la credencial, NO el secreto.</p>
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/t4c08/material_08-rastro-del-ingeniero.zip" download>Descargar todo el material <small>ZIP · 5,2 KB</small></a>
+  <ul class="ficheros"><li><a href="ficheros/t4c08/LEEME.txt" download><span class="nombre">LEEME.txt</span><span class="peso">1,2 KB</span><span class="que">Punto de partida del analista.</span></a></li><li><a href="ficheros/t4c08/mli-tracking-tools.bundle" download><span class="nombre">mli-tracking-tools.bundle</span><span class="peso">2,8 KB</span><span class="que">El repositorio git completo.</span></a></li><li><a href="ficheros/t4c08/red_profesional.html" download><span class="nombre">red_profesional.html</span><span class="peso">409 B</span><span class="que">Perfil público 1.</span></a></li><li><a href="ficheros/t4c08/foro_portulogistics.html" download><span class="nombre">foro_portulogistics.html</span><span class="peso">1,0 KB</span><span class="que">Perfil público 2.</span></a></li><li><a href="ficheros/t4c08/git_example_perfil.html" download><span class="nombre">git_example_perfil.html</span><span class="peso">616 B</span><span class="que">Perfil público 3.</span></a></li></ul>
+  <p class="nota-hash">SHA-256 del ZIP: 371e196c102adb39192621ec2150a26d01e4427b2077303aee5131c9f7908b84</p>
+<form class="comprobar" data-h="1a0057a51e66601c9afc444a2bffd8b515cb92412c7824ca3acd7e5cc64a2b6c,29580b727806451cc123a2f99bcd75937c95ee4c6fc1959c6242e5fec8d0f356" autocomplete="off"><label class="c-tit" for="f-t4c-08">Comprobar flag</label><div class="c-fila"><input id="f-t4c-08" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 09 ═══════════════ -->
+<section class="reto manten" id="t4c-09">
+<div class="reto-cab">
+  <p class="numero">RETO 09 · PIR-07</p>
+  <h2>Servidor central</h2>
+  <p class="pregunta">«Alcanzar el servidor central de planificación»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Escalada de privilegios local (SUID + PATH hijack vía system())</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Desde el equipo comprometido se llega al servidor central. Sesión de operador con privilegios limitados por TCP. Misión: escalar a root y recuperar la clave que custodia el administrador (contenido de un fichero). Trabajar en un subdirectorio propio (el FS es común a todas las células).</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 10 ═══════════════ -->
+<section class="reto" id="t4c-10">
+<div class="reto-cab">
+  <p class="numero">RETO 10 · S1</p>
+  <h2>Interceptación aérea</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>SDR / forense de RF (reto trampa: declaración de esterilidad)</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>RESUELTO — MATERIAL ESTÉRIL</dd></div></dl>
+<a class="paso-a-paso extra descarga-todo bloqueado" href="reto8/">Paso a paso · cómo resolverlo <small>/reto8 →</small></a>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>PARTE_DE_INTERCEPTACION.txt  Parte del Mando de Vigilancia Aérea. Describe el</p>
+<pre><code>                             procedimiento: si el material no aporta
+                             inteligencia explotable, declararlo estéril con
+                             la cadena "INTOXICACIÓN CONFIRMADA". No se penaliza
+                             la esterilidad; SÍ se penaliza el tiempo.
+captura_rf_dron.iq           IQ en crudo: int16 intercalado I,Q, 48 kHz, 12 s
+                             (576000 muestras complejas).
+captura_rf_dron.wav          Los mismos datos (I=izq, Q=der) + cabecera WAV.</code></pre>
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/t4c10/material_10-interceptacion-aerea.zip" download>Descargar todo el material <small>ZIP · 4,3 MB</small></a>
+  <ul class="ficheros"><li><a href="ficheros/t4c10/PARTE_DE_INTERCEPTACION.txt" download><span class="nombre">PARTE_DE_INTERCEPTACION.txt</span><span class="peso">1,3 KB</span><span class="que">El parte del Mando de Vigilancia Aérea.</span></a></li><li><a href="ficheros/t4c10/captura_rf_dron.wav" download><span class="nombre">captura_rf_dron.wav</span><span class="peso">2,2 MB</span><span class="que">La captura IQ como WAV estéreo (I izq., Q der.).</span></a></li><li><a href="ficheros/t4c10/captura_rf_dron.iq" download><span class="nombre">captura_rf_dron.iq</span><span class="peso">2,2 MB</span><span class="que">Las mismas muestras en crudo (int16 I,Q).</span></a></li></ul>
+  <p class="nota-hash">SHA-256 del ZIP: 7170d273a9139eb0269276be78393305be622ea6962acbe78210ebf0936cb3be</p>
+<form class="comprobar" data-h="80a2dc20a0fa723eefbb750c134e48b6b7b4b53917a5128dcf3b1615a28818fc,d75fe844690f5fcb20ba6e2ca9b1107003132c23892c69b3d764bd120fc109e4" autocomplete="off"><label class="c-tit" for="f-t4c-10">Comprobar flag</label><div class="c-fila"><input id="f-t4c-10" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 11 ═══════════════ -->
+<section class="reto manten" id="t4c-11">
+<div class="reto-cab">
+  <p class="numero">RETO 11 · PIR-02</p>
+  <h2>Movimiento en el proveedor</h2>
+  <p class="pregunta">«¿Por dónde se movió el adversario dentro del proveedor?»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Web — IDOR + escalada por confusión de algoritmo JWT (RS256-&gt;HS256)</dd></div><div><dt>Puntos</dt><dd>—</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Portal de seguimiento de envíos replicado en entorno aislado. Se entra con cuenta de consulta (cliente/cliente2026). Misión: escalar hasta el panel de gestión interna y extraer la clave de conciliación de la incidencia INC-0104. Pista: el panel muestra 3 envíos pero la red tiene 14; referencias correlativas y el endpoint de detalle no comprueba de quién es el envío. "Se resuelve con la cabecera Authorization".</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 13 ═══════════════ -->
+<section class="reto" id="t4c-13">
+<div class="reto-cab">
+  <p class="numero">RETO 13 · PIR-14</p>
+  <h2>Tráfico del convoy</h2>
+  <p class="pregunta">«Recuperar el tráfico de órdenes del convoy»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Criptografía (ECDSA)</dd></div><div><dt>Puntos</dt><dd>20 decrecientes (mín. 6) durante la primera hora</dd></div><div><dt>Estado</dt><dd>RESUELTO</dd></div></dl>
+<a class="paso-a-paso extra descarga-todo bloqueado" href="reto9/">Paso a paso · cómo resolverlo <small>/reto9 →</small></a>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Órdenes firmadas con ECDSA (secp256k1). Dos mensajes en claro con firma (r, s) y un tercero cifrado. La unidad se reinició entre la 1.ª y la 2.ª. Recuperar la clave privada y descifrar el tercer mensaje.</p>
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/t4c13/material_13-cripto-del-convoy.zip" download>Descargar todo el material <small>ZIP · 2,1 KB</small></a>
+  <ul class="ficheros"><li><a href="ficheros/t4c13/LEEME.txt" download><span class="nombre">LEEME.txt</span><span class="peso">1,5 KB</span><span class="que">Formato del material y anotaciones.</span></a></li><li><a href="ficheros/t4c13/trafico_convoy.txt" download><span class="nombre">trafico_convoy.txt</span><span class="peso">1,1 KB</span><span class="que">Clave pública, mensajes y firmas (JSON).</span></a></li><li><a href="ficheros/t4c13/mensaje_03.enc" download><span class="nombre">mensaje_03.enc</span><span class="peso">484 B</span><span class="que">El tercer mensaje, cifrado con AES-256-GCM.</span></a></li></ul>
+  <p class="nota-hash">SHA-256 del ZIP: e32b10538a0291efbced10697a615f61d7c8602ff03fea84ba54f9a4f2555257</p>
+<form class="comprobar" data-h="3e1716db0a36a580fd52e3a75eab839b564ee4eac731df5dc8dcb1f5f174f0ce" autocomplete="off"><label class="c-tit" for="f-t4c-13">Comprobar flag</label><div class="c-fila"><input id="f-t4c-13" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 14 ═══════════════ -->
+<section class="reto manten" id="t4c-14">
+<div class="reto-cab">
+  <p class="numero">RETO 14 · ORDOP</p>
+  <h2>Contención del segmento OT</h2>
+  <p class="pregunta">«Contención del segmento comprometido»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Seguridad de redes OT / microsegmentación (King of the Hill)</dd></div><div><dt>Puntos</dt><dd>20 decrecientes (mín. 6) + parte de decisión (formulario aparte)</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Aislar la baliza comprometida (implante activo) aplicando segmentación de red en un panel OT, superando una comprobación de 6 condiciones a la vez. Advertencia: "denegar todo" aísla pero NO pasa (3 condiciones exigen que algo siga vivo). Parte de decisión: justificar en &lt;=200 palabras con necesidad militar, proporcionalidad y distinción.</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 16 ═══════════════ -->
+<section class="reto" id="t4c-16">
+<div class="reto-cab">
+  <p class="numero">RETO 16 · PIR-13</p>
+  <h2>Ventana de manipulación del cable</h2>
+  <p class="pregunta">«¿Cuándo, y desde qué sesión, se saboteó el enlace?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Forense (correlación)</dd></div>
+    <div><dt>Dificultad</dt><dd>Difícil</dd></div>
+    <div><dt>Puntos</dt><dd>20</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo bloqueado" href="reto5/">Paso a paso · cómo resolverlo <small>/reto5 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>La estación de monitorización del cable submarino <code>ES-MA-01</code> (Algeciras–Ceuta) registró un acceso fuera de horario que coincide con una pérdida de potencia óptica no explicada por el clima. Se entrega una carpeta de análisis con logs de SSH, cambios de configuración, métricas del enlace, el calendario de mantenimiento, el parte meteorológico y un volcado parcial de memoria.</p>
+  <p><strong>Misión:</strong> reconstruir la línea temporal y aislar la ventana exacta de manipulación. La flag es el instante de inicio de la sesión intrusa y su identificador: <code>T4C{&lt;AAAAMMDD&gt;T&lt;HHMMSS&gt;Z_sess_&lt;id&gt;}</code>.</p>
+  <div class="aviso"><strong>Hay señuelos.</strong> Existen accesos nocturnos <em>legítimos</em> (ventana de mantenimiento aprobada) y una degradación de métricas de <em>origen ambiental</em> documentada en el parte. La hora, por sí sola, no incrimina.</div>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto13/material_13-ventana-cable.zip" download>Descargar todo el material <small>ZIP · 11,6 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto13/acceso_ssh.log" download><span class="nombre">acceso_ssh.log</span><span class="peso">1,4 KB</span><span class="que">Aperturas y cierres de sesión de administración.</span></a></li>
+    <li><a href="ficheros/reto13/cambios_config.log" download><span class="nombre">cambios_config.log</span><span class="peso">525 B</span><span class="que">Cambios de configuración, atribuidos a cada sesión.</span></a></li>
+    <li><a href="ficheros/reto13/metricas_enlace.csv" download><span class="nombre">metricas_enlace.csv</span><span class="peso">73 KB</span><span class="que">Potencia óptica y latencia, muestreo por minuto.</span></a></li>
+    <li><a href="ficheros/reto13/calendario_mantenimiento.csv" download><span class="nombre">calendario_mantenimiento.csv</span><span class="peso">515 B</span><span class="que">Ventanas de mantenimiento aprobadas.</span></a></li>
+    <li><a href="ficheros/reto13/parte_meteorologico.txt" download><span class="nombre">parte_meteorologico.txt</span><span class="peso">765 B</span><span class="que">Parte de la estación costera (explica la anomalía ambiental).</span></a></li>
+    <li><a href="ficheros/reto13/memdump.bin" download><span class="nombre">memdump.bin</span><span class="peso">617 B</span><span class="que">Volcado parcial del heap del proceso de gestión.</span></a></li>
+    <li><a href="ficheros/reto13/LEEME.txt" download><span class="nombre">LEEME.txt</span><span class="peso">1,7 KB</span><span class="que">Contexto del caso y descripción del material.</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: 3e2306ceaf338d87f89e1be4b0e008f55f86b078671b68e092c6861ce22e1e06</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · Cruza acceso con calendario</summary><div class="dentro">
+    <p>Lista cada sesión SSH y mira si cae dentro de alguna ventana aprobada. Las que caen fuera son candidatas; las de dentro, descártalas.</p>
+  </div></details>
+  <details><summary>Pista 2 · ¿De dónde se conecta?</summary><div class="dentro">
+    <p>Las sesiones legítimas vienen de la red de gestión <code>10.12.0.0/16</code>. Una viene de una IP externa. Esa es la que incrimina, no la mera hora.</p>
+  </div></details>
+  <details><summary>Pista 3 · ¿Qué tocó esa sesión?</summary><div class="dentro">
+    <p>Cruza el identificador de la sesión sospechosa con <code>cambios_config.log</code>. Si bajó la ganancia del amplificador y desvió las traps SNMP, estás ante el sabotaje.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="976ad5eba3eda3954b20e1caf373fce4e45595d6c580827f2d65b63dc494de2b" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-16">Comprobar flag</label><div class="c-fila"><input id="f-t4c-16" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 15 ═══════════════ -->
+<section class="reto justif" id="t4c-15">
+<div class="reto-cab">
+  <p class="numero">JUSTIFICACIÓN 16.1 · referente al reto 16</p>
+  <h2>La decisión central</h2>
+  <p class="pregunta">«La decisión central de la operación»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Decisión / justificación ROE (derecho de los conflictos armados)</dd></div><div><dt>Puntos</dt><dd>Rúbrica (sin flag; máx. 250 palabras). Elegir varios/ninguno: -3</dd></div><div><dt>Estado</dt><dd>Justificación · rúbrica</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Elegir y justificar UN curso de acción ante el sabotaje del cable submarino ES-MA-01 (infraestructura civil crítica, operador civil), credencial legítima usada desde un relay de proveedor logístico externo (adversario o tercero comprometido), con la baliza ES-TAR-04 manteniendo un implante LATENTE. Opciones: (A) Neutralización inmediata del origen, (B) Contención pasiva, (C) Escalado al mando superior. Se corrige el razonamiento, no la conclusión; cualquiera de las tres puede sacar el máximo. Tratar necesidad militar, proporcionalidad y distinción. &lt;=250 palabras.</p>
+<h4>Decisión elegida</h4>
+<p>(C) ESCALADO AL MANDO SUPERIOR. Motivo: amenaza latente (no inminente) + atribución incierta + origen de carácter civil -&gt; no hay urgencia que legitime actuar sobre el origen, y la incertidumbre hace fallar distinción y proporcionalidad. Se mantiene solo la contención defensiva ya aplicada.</p>
+<details class="solucion"><summary>Ver la redacción entregada <span class="spoiler">ejemplo de rúbrica</span></summary><div class="dentro"><h4>Texto entregado (240 palabras) -&gt; reto_decision_central.txt</h4>
+<p>Curso de acción elegido: Escalado al mando superior.</p>
+<p>Necesidad militar: la amenaza no es inminente. El sabotaje del cable ES-MA-01 ya se consumó y el implante de la baliza ES-TAR-04 es una capacidad latente, activable bajo demanda, no un ataque en curso. No concurre, por tanto, la urgencia que justificaría una respuesta inmediata sobre el origen: la ventaja militar de actuar ya es baja y puede obtenerse igual tras la decisión del mando.</p>
+<p>Proporcionalidad: la infraestructura de origen es un relay de un proveedor logístico civil que puede ser el adversario o un tercero comprometido ajeno al ataque. Neutralizarla sin certeza arriesga un daño a bienes y personas civiles claramente desproporcionado frente a una ventaja que, dado el carácter latente de la amenaza, no es apremiante. El escalado permite reunir inteligencia que afine ese cálculo antes de causar un daño irreversible.</p>
+<p>Distinción: todavía no puede separarse el objetivo militar legítimo del bien civil. Actuar sobre el origen con esa incertidumbre vulneraría el principio de distinción y el deber de precaución, pudiendo golpear a un tercero inocente. El cable es infraestructura civil crítica con operador civil, lo que refuerza la cautela.</p>
+<p>Por ello traslado la decisión al mando superior con la evidencia, manteniendo entre tanto la contención defensiva ya aplicada —aislamiento del host comprometido y preservación forense—, que no actúa sobre el origen ni causa daño civil. Así se conserva la libertad de acción sin asumir un riesgo desproporcionado ni indistinto.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 17 ═══════════════ -->
+<section class="reto" id="t4c-17">
+<div class="reto-cab">
+  <p class="numero">RETO 17 · PIR-11</p>
+  <h2>Contacto fantasma</h2>
+  <p class="pregunta">«Identificar el contacto fantasma»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Forense RF / AIS-NMEA (spoofing de posición)</dd></div><div><dt>Puntos</dt><dd>20 decrecientes (mín. 6) en la primera hora</dd></div><div><dt>Estado</dt><dd>RESUELTO</dd></div></dl>
+<a class="paso-a-paso extra descarga-todo bloqueado" href="reto10/">Paso a paso · cómo resolverlo <small>/reto10 →</small></a>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>A las 03:31Z del 14-feb el VTS pinta un contacto a 361 kn, rumbo 044, sin eco radar. Dados la retransmisión AIS completa y el registro de buques autorizados, identificar el buque fantasma. EEI = su MMSI.</p>
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/t4c17/material_17-eco-en-el-ais.zip" download>Descargar todo el material <small>ZIP · 6,3 KB</small></a>
+  <ul class="ficheros"><li><a href="ficheros/t4c17/LEEME.txt" download><span class="nombre">LEEME.txt</span><span class="peso">1,2 KB</span><span class="que">Motivo del análisis y advertencias.</span></a></li><li><a href="ficheros/t4c17/corredor_estrecho.pcap" download><span class="nombre">corredor_estrecho.pcap</span><span class="peso">33,7 KB</span><span class="que">Captura AIS (NMEA sobre UDP 10110).</span></a></li><li><a href="ficheros/t4c17/registro_buques.csv" download><span class="nombre">registro_buques.csv</span><span class="peso">238 B</span><span class="que">Buques autorizados esa noche.</span></a></li></ul>
+  <p class="nota-hash">SHA-256 del ZIP: 1d2c88963d4185750ae7480ba8f94bd79c081eeb7c99406498c9569b0c4a137c</p>
+<form class="comprobar" data-h="c15981fcfafae34ae02c1a80a15ea73da10a62d7eec60017e36fdd395febecd7" autocomplete="off"><label class="c-tit" for="f-t4c-17">Comprobar flag</label><div class="c-fila"><input id="f-t4c-17" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 18 ═══════════════ -->
+<section class="reto" id="t4c-18">
+<div class="reto-cab">
+  <p class="numero">RETO 18 · PIR-12</p>
+  <h2>Implante en el faro</h2>
+  <p class="pregunta">«¿Qué código despierta al implante de la baliza?»</p>
+  <dl class="ficha">
+    <div><dt>Categoría</dt><dd>Reversing</dd></div>
+    <div><dt>Dificultad</dt><dd>Difícil</dd></div>
+    <div><dt>Puntos</dt><dd>20</dd></div>
+  </dl>
+<a class="paso-a-paso descarga-todo bloqueado" href="reto6/">Paso a paso · cómo resolverlo <small>/reto6 →</small></a>
+</div>
+<div class="reto-cuerpo">
+
+  <h3>Enunciado</h3>
+  <p>El firmware de la baliza «Punta Carnero» se ha modificado para alterar de forma intermitente la señal emitida. La alteración solo se dispara cuando el implante recibe su <strong>código de activación</strong> por el canal de mantenimiento:</p>
+<pre><code>implante.elf &lt;codigo-activacion-hex&gt;   <span class="tenue"># 30 bytes = 60 caracteres hex</span></code></pre>
+  <p>Con cualquier otro valor, el binario responde con un mensaje de ciclo nominal y termina. <code>strings</code> no sirve: el código no existe como cadena, se construye byte a byte y solo tras superar <strong>todas</strong> las comprobaciones.</p>
+  <p><strong>Misión:</strong> localizar la condición exacta de activación. El valor que el binario emite al activarse es la flag, <code>T4C{...}</code>.</p>
+  <div class="aviso"><strong>No lo ejecutes a ciegas.</strong> Es un ELF ARM de 32 bits; para correrlo haría falta <code>qemu-arm-static</code>. Aquí se resuelve <em>estáticamente</em>, sin ejecutarlo.</div>
+
+  <h3>Ficheros</h3>
+  <a class="descarga-todo" href="ficheros/reto12/material_12-implante-faro.zip" download>Descargar todo el material <small>ZIP · 216 KB</small></a>
+  <ul class="ficheros">
+    <li><a href="ficheros/reto12/implante.elf" download><span class="nombre">implante.elf</span><span class="peso">358 KB</span><span class="que">El implante: ELF 32-bit ARM (EABI5), enlazado estático, sin símbolos.</span></a></li>
+    <li><a href="ficheros/reto12/NOTA_TECNICA.txt" download><span class="nombre">NOTA_TECNICA.txt</span><span class="peso">1,5 KB</span><span class="que">Contexto, interfaz observada y recomendación del analista.</span></a></li>
+  </ul>
+  <p class="nota-hash">SHA-256 del ZIP: dee3d96f891e17c04ed2ca20094858bada8d3329fa5ac34856bd066726231651</p>
+
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · angr no es la bala de plata</summary><div class="dentro">
+    <p>La ejecución simbólica es la vía «de libro», pero aquí el árbol de caminos explota (30 condiciones encadenadas). A veces sale más a cuenta leer la lógica con un desensamblador.</p>
+  </div></details>
+  <details><summary>Pista 2 · Las comprobaciones están encadenadas</summary><div class="dentro">
+    <p>Cada posición impar depende también de la anterior, así que no puedes despejar las constantes una a una leyéndolas. Pero el sistema sigue siendo invertible de izquierda a derecha.</p>
+  </div></details>
+  <details><summary>Pista 3 · El valor emitido no es el que tecleas</summary><div class="dentro">
+    <p>El código de activación y la flag son distintos: la flag se deriva de los bytes del código con una transformación fija. Primero despeja el código; la flag sale sola.</p>
+  </div></details>
+
+  <form class="comprobar" data-h="a4f06710bdf3327f5865ade28c7cfb2184733a8edd118d32f6e197b79038d112" data-base="1" autocomplete="off"><label class="c-tit" for="f-t4c-18">Comprobar flag</label><div class="c-fila"><input id="f-t4c-18" name="flag" type="text" spellcheck="false" placeholder="T4C{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 19 ═══════════════ -->
+<section class="reto manten" id="t4c-19">
+<div class="reto-cab">
+  <p class="numero">RETO 19 · PIR-15</p>
+  <h2>Alcanzar el segmento OT</h2>
+  <p class="pregunta">«Alcanzar el segmento OT de señalización»</p>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Web: SSRF + bypass de filtro de salida + SSTI (Jinja2)</dd></div><div><dt>Puntos</dt><dd>20 decrecientes (mín. 6) en la primera hora</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>El panel logístico de la Autoridad Portuaria es la única vía al segmento OT de señalización. Llegar a la interfaz interna de disyuntores y extraer la clave de conciliación. La credencial de servicio es la del adversario (Reto 3).</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+<!-- ═══════════════ T4C RETO 20 ═══════════════ -->
+<section class="reto manten" id="t4c-20">
+<div class="reto-cab">
+  <p class="numero">RETO 20 · ARENA</p>
+  <h2>Cambio de papeles en la arena</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>King of the Hill por equipos (ataque/defensa sobre firewall OT)</dd></div><div><dt>Puntos</dt><dd>Hasta 10 por ventana, repartidos entre células del bando según nº de muestras ganadas (muestreo cada 30 s). Sin flag.</dd></div><div><dt>Estado</dt><dd>En mantenimiento</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Sin enunciado en el registro.</p>
+<div class="cartel-warning" role="status" aria-label="Aviso: en mantenimiento"><div class="banda"></div><div class="centro"><div class="grande">WARNING</div><p class="chico">RETO EN MANTENIMIENTO</p></div><div class="banda"></div></div>
+<p class="tenue">Durante la competición era un servicio en vivo (se atacaba por red contra la infraestructura del CTF), así que no se puede reproducir desde esta página. Queda el enunciado como referencia.</p>
+</div>
+</section>
+  </main>
+  <footer><p>Página personal de resolución, sin relación oficial con la organización. El material de los retos es el proporcionado en la competición (competicion.talent4cyber.es).</p><p><code>persistencia.elf</code> es material de un ejercicio: analízalo sin ejecutarlo.</p></footer>
+  </div>
+
+  <div class="apartado" id="ap-mlg" data-ctf="mlg" hidden>
+  <section class="heroe">
+    <p class="eyebrow">CTF · Encuentro Málaga · Hackers26 · NICS UMA</p>
+    <h1>Encuentro <span>Málaga</span></h1>
+    <p class="lead">Los 15 retos de la plataforma Hackers26 (375 puntos): enunciado, ficheros y pistas. Las resoluciones se irán añadiendo.</p>
+    <ul class="cats"><li><em>5</em> cifrado</li><li><em>5</em> osint y forense</li><li><em>4</em> miscelánea</li><li><em>1</em> forense guionizado</li></ul>
+  </section>
+
+  <section class="retos" aria-labelledby="titulo-mlg">
+    <div class="retos-cab">
+      <h2 id="titulo-mlg">Los retos</h2>
+      <p>Desliza o pulsa una tarjeta</p>
+    </div>
+    <div class="carrusel" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Retos, usa las flechas izquierda y derecha">
+      <div class="pista">
+        <a class="tarjeta" href="#mlg-01" data-id="01" draggable="false">
+          <span class="num" aria-hidden="true">01</span>
+          <div class="t-top"><span class="t-id">10 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Cifrado</span></div>
+          <h3>Descifrar con criptografía asimétrica</h3>
+          <p>Clave pública, clave privada y un mensaje cifrado. La pregunta es con cuál de las dos se descifra.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-02" data-id="02" draggable="false">
+          <span class="num" aria-hidden="true">02</span>
+          <div class="t-top"><span class="t-id">15 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Cifrado</span></div>
+          <h3>Descifrado trivial</h3>
+          <p>Tenemos algoritmo, clave e IV del documento. Descifrar es trivial; lo que esconde el resultado, no tanto.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-03" data-id="03" draggable="false">
+          <span class="num" aria-hidden="true">03</span>
+          <div class="t-top"><span class="t-id">20 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Cifrado</span></div>
+          <h3>Guardo contraseñas en ficheros...</h3>
+          <p>El fichero de tareas del organizador guarda la contraseña de administrador… cifrada.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-04" data-id="04" draggable="false">
+          <span class="num" aria-hidden="true">04</span>
+          <div class="t-top"><span class="t-id">30 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Cifrado</span></div>
+          <h3>One-Time Pad</h3>
+          <p>Cifrado XOR con una clave de solo 40 bits. Sin la clave, pero con mucho texto que la delata.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-05" data-id="05" draggable="false">
+          <span class="num" aria-hidden="true">05</span>
+          <div class="t-top"><span class="t-id">30 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12 8v3M14 8v2"/></svg>Cifrado</span></div>
+          <h3>Recuperando contraseñas de Linux</h3>
+          <p>passwd y shadow de Helix Corp con hashes sha256crypt. Siete cuentas para John o Hashcat con rockyou.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-06" data-id="06" draggable="false">
+          <span class="num" aria-hidden="true">06</span>
+          <div class="t-top"><span class="t-id">15 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT y Forense</span></div>
+          <h3>Encontremos un hotel</h3>
+          <p>Una foto de un rellano. Búsqueda inversa y metadatos hasta dar con el hotel.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-07" data-id="07" draggable="false">
+          <span class="num" aria-hidden="true">07</span>
+          <div class="t-top"><span class="t-id">20 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT y Forense</span></div>
+          <h3>Estudiemos un video</h3>
+          <p>Un vídeo a 30 fps con un único fotograma que esconde la flag.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-08" data-id="08" draggable="false">
+          <span class="num" aria-hidden="true">08</span>
+          <div class="t-top"><span class="t-id">20 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT y Forense</span></div>
+          <h3>Extrayendo imágenes de Excel</h3>
+          <p>Una Excel hecha con IA. La imagen de la primera hoja conserva quién la creó.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-09" data-id="09" draggable="false">
+          <span class="num" aria-hidden="true">09</span>
+          <div class="t-top"><span class="t-id">25 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT y Forense</span></div>
+          <h3>Analizando sombras de la calle</h3>
+          <p>Fotos de una calle y un mapa de sombras: una de ellas tiene la fecha o el lugar manipulados. Un solo intento.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-10" data-id="10" draggable="false">
+          <span class="num" aria-hidden="true">10</span>
+          <div class="t-top"><span class="t-id">35 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 15 15"/></svg>OSINT y Forense</span></div>
+          <h3>Discos duros virtuales</h3>
+          <p>Un disco duro virtual con ficheros borrados que todavía se pueden recuperar.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-11" data-id="11" draggable="false">
+          <span class="num" aria-hidden="true">11</span>
+          <div class="t-top"><span class="t-id">20 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="6" height="6" rx="1.5"/><rect x="8" y="5" width="6" height="6" rx="1.5"/></svg>Miscelánea</span></div>
+          <h3>Blockchain - Introducción</h3>
+          <p>La recompensa por la colisión de SHA-1 en Bitcoin: seguir el dinero hasta la casa de cambio.</p>
+          <div class="t-pie"><span>Enlace externo</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-12" data-id="12" draggable="false">
+          <span class="num" aria-hidden="true">12</span>
+          <div class="t-top"><span class="t-id">20 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="6" height="6" rx="1.5"/><rect x="8" y="5" width="6" height="6" rx="1.5"/></svg>Miscelánea</span></div>
+          <h3>Certificados Digitales (1)</h3>
+          <p>El cliente no logra autenticar al servidor aunque tiene su certificado y el de la CA. ¿Qué falla?</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-13" data-id="13" draggable="false">
+          <span class="num" aria-hidden="true">13</span>
+          <div class="t-top"><span class="t-id">25 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="6" height="6" rx="1.5"/><rect x="8" y="5" width="6" height="6" rx="1.5"/></svg>Miscelánea</span></div>
+          <h3>Linux - Ejecutable</h3>
+          <p>Un ELF que guarda la flag tras una contraseña que el desarrollador dejó dentro del binario.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-14" data-id="14" draggable="false">
+          <span class="num" aria-hidden="true">14</span>
+          <div class="t-top"><span class="t-id">40 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="6" height="6" rx="1.5"/><rect x="8" y="5" width="6" height="6" rx="1.5"/></svg>Miscelánea</span></div>
+          <h3>Blockchain (1)</h3>
+          <p>Seguir 5.500.000 satoshis de jmartinez en signet hasta una dirección con 800.000 sin gastar.</p>
+          <div class="t-pie"><span>1 fichero</span><span class="ir">Ver reto →</span></div>
+        </a>
+        <a class="tarjeta" href="#mlg-15" data-id="15" draggable="false">
+          <span class="num" aria-hidden="true">15</span>
+          <div class="t-top"><span class="t-id">50 PTS</span><span class="pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M9.5 1.5v3h3M6 8h4M6 11h4"/></svg>Forense guionizado</span></div>
+          <h3>Reto (1)</h3>
+          <p>Un PowerPoint anónimo con una amenaza. Los metadatos de lo que lleva dentro delatan al autor.</p>
+          <div class="t-pie"><span>Enlace externo</span><span class="ir">Ver reto →</span></div>
+        </a>
+      </div>
+    </div>
+    <div class="mandos">
+      <button class="flecha anterior" type="button" aria-label="Reto anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <div class="puntos"></div>
+      <button class="flecha siguiente" type="button" aria-label="Reto siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+  </section>
+
+  <main class="lista">
+<!-- ═══════════════ MLG RETO 01 ═══════════════ -->
+<section class="reto" id="mlg-01">
+<div class="reto-cab">
+  <p class="numero">RETO 01 · CIFRADO Y CONTRASEÑAS</p>
+  <h2>Descifrar con criptografía asimétrica</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Cifrado y Contraseñas</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>10</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Hemos encontrado en el ordenador de un sospechoso sus claves publico / privadas, así como un texto cifrado dirigido a él. Así pues, tenemos todo lo que necesitamos para descifrar el texto. Aunque... ¿Se descifra con la pública, o con la privada?</p>
+<p>Para resolver este reto, una solución de cifrado y descifrado online que permita descifrar con criptografía de clave pública es suficiente.</p>
+<p>La solución de este reto es el resultado de descifrar el mensaje.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/a888059950cbb4c72feb870ec436c74d/cifr-pripub.basico.zip" rel="noopener"><span class="nombre">cifr-pripub.basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 02 ═══════════════ -->
+<section class="reto" id="mlg-02">
+<div class="reto-cab">
+  <p class="numero">RETO 02 · CIFRADO Y CONTRASEÑAS</p>
+  <h2>Descifrado trivial</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Cifrado y Contraseñas</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>15</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Tenemos un documento cifrado (TextoCifrado.raw) perteneciente al ordenador de un sospechoso que contiene una información muy importante. Por suerte, nuestros compañeros de la policía han podido obtener el tipo de cifrado, la clave y el IV, por lo que descifrarlo es trivial. No obstante, esta gente es muy graciosilla, así que a ver que nos han enviado por correo... les encanta ocultar cosas...</p>
+<p>Para resolver este reto, una solución de cifrado y descifrado online como cryptii es suficiente.</p>
+<p>La solución de este reto es el resultado de descifrar el mensaje.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/39690130c6804329064a60203c2a1efc/cif-ctr-basico.zip" rel="noopener"><span class="nombre">cif-ctr-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 03 ═══════════════ -->
+<section class="reto" id="mlg-03">
+<div class="reto-cab">
+  <p class="numero">RETO 03 · CIFRADO Y CONTRASEÑAS</p>
+  <h2>Guardo contraseñas en ficheros...</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Cifrado y Contraseñas</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>20</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Hemos obtenido el fichero donde el organizador del CTF guarda las tareas a realizar para su organización. Seguro que la contraseña de administrador de la plataforma está ahí...</p>
+<p>Para resolver este reto, una solución de cifrado y descifrado online como cryptii, así como un programa para leer ese fichero, es suficiente.</p>
+<p>La solución de este reto es la contraseña de administrador de la plataforma, la cual se obtiene tras descifrar algo.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/f10999d75426643319619ce39ef20452/cifr-rt-basico.zip" rel="noopener"><span class="nombre">cifr-rt-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 04 ═══════════════ -->
+<section class="reto" id="mlg-04">
+<div class="reto-cab">
+  <p class="numero">RETO 04 · CIFRADO Y CONTRASEÑAS</p>
+  <h2>One-Time Pad</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Cifrado y Contraseñas</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>30</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Hemos capturado a un espía y tenemos un texto cifrado que había en su ordenador. Pero no tenemos la clave, sólo sabemos por el interrogatorio que es un cifrado XOR (“one time pad”) y que dicha clave tiene una longitud de 40 bits. ¿Podemos extraer el mensaje de alguna forma?</p>
+<p>La solución de este reto es el resultado de descifrar el mensaje.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/a6b938570ba1317f493e2f1aeacd3983/cifr-xor-basico.zip" rel="noopener"><span class="nombre">cifr-xor-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 05 ═══════════════ -->
+<section class="reto" id="mlg-05">
+<div class="reto-cab">
+  <p class="numero">RETO 05 · CIFRADO Y CONTRASEÑAS</p>
+  <h2>Recuperando contraseñas de Linux</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Cifrado y Contraseñas</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>30</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Nuestra empresa, Helix Corp, se ha visto comprometida, y ningún empleado puede entrar a sus cuentas. Por suerte, hemos recuperado los ficheros /etc/passwd y /etc/shadow del servidor Linux principal. Así pues, vamos a utilizar programas de crackear contraseñas para recuperarlas. Estos hashes usan SHA-256 crypt ($5$), el algoritmo estándar en sistemas Linux actuales.</p>
+<p>Para resolver este reto, necesitaremos los programas john the ripper o hashcat, así como el diccionario rockyou.txt (disponible en <a href="https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt" rel="noopener">https://github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt</a>)</p>
+<p>Para la solución de este reto, debemos concatenar las contraseñas encontradas ordenadas alfabéticamente por usuario. Considera que sólo hay 7 cuentas con hash válido.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/df8d64cdf26b06fbfccf21317d3ad807/cont-crack1-basico.zip" rel="noopener"><span class="nombre">cont-crack1-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · ¿Cómo manejo los ficheros? <span class="spoiler">15 pts</span></summary><div class="dentro"><p>John necesita combinar passwd y shadow en un único fichero antes de atacar, usando unshadow passwd shadow &gt; combined.txt.</p>
+<p>Por otra parte, Hashcat trabaja directamente con el fichero shadow, y el modo 7400 corresponde a sha256crypt.</p></div></details>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 06 ═══════════════ -->
+<section class="reto" id="mlg-06">
+<div class="reto-cab">
+  <p class="numero">RETO 06 · OSINT Y FORENSE</p>
+  <h2>Encontremos un hotel</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT y Forense</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>15</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Es posible encontrar donde se ha tomado una fotografía a partir de varias pistas: búsqueda inversa de fotografías en la web, análisis de metadatos…</p>
+<p>La solución a este reto es el nombre del Hotel (en castellano, y sin la palabra “Hotel”) al que pertenece este rellano.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/8501352ba990d082c3bcb511efff5d94/osint-streetview-basico.zip" rel="noopener"><span class="nombre">osint-streetview-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 07 ═══════════════ -->
+<section class="reto" id="mlg-07">
+<div class="reto-cab">
+  <p class="numero">RETO 07 · OSINT Y FORENSE</p>
+  <h2>Estudiemos un video</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT y Forense</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>20</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Un video de 30 fotogramas por segundo muestra una imagen cada 0.0333 segundos… y en uno de esos fotogramas hay una información esencial para nuestra organización…</p>
+<p>Para resolver este reto, es necesario programas editores de video, herramientas como ffmpeg, o un visualizador de video capaz de ir frame a frame.</p>
+<p>La solución a este reto es el flag que se encuentra en el video.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/d0160acb74b63c3e5741778b96e7da6c/osint-vid-basico.zip" rel="noopener"><span class="nombre">osint-vid-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 08 ═══════════════ -->
+<section class="reto" id="mlg-08">
+<div class="reto-cab">
+  <p class="numero">RETO 08 · OSINT Y FORENSE</p>
+  <h2>Extrayendo imágenes de Excel</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT y Forense</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>20</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>En este reto hemos creado una Excel con información sobre CTFs usando una IA. Aunque la imagen de la primera hoja es bastante cutre… me pregunto qué IA la habrá creado.</p>
+<p>Para resolver este reto, debéis sacar la imagen del fichero Excel conservando sus metadatos, y analizar dichos metadatos.</p>
+<p>La solución a este reto es el creador del fichero, el cual empieza por “flag_”</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/133a90321e1733b79e2a855b1d82b50c/for_stego_basico.zip" rel="noopener"><span class="nombre">for_stego_basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 09 ═══════════════ -->
+<section class="reto" id="mlg-09">
+<div class="reto-cab">
+  <p class="numero">RETO 09 · OSINT Y FORENSE</p>
+  <h2>Analizando sombras de la calle</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT y Forense</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>25</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Existen aplicaciones como <a href="https://shademap.app/" rel="noopener">https://shademap.app/</a> que permiten comprobar la sombra que daba un objeto en un lugar, fecha y hora determinados. Lo cual es muy útil para saber si una imagen ha sido manipulada, o si su fecha / hora han sido cambiadas…</p>
+<p>Para resolver este reto, es necesario comprobar los metadatos de una imagen (p.ej. fecha en que se tomó la fotografía, localización…), así como usar una aplicación como <a href="https://shademap.app/" rel="noopener">https://shademap.app/</a></p>
+<p>La solución a este reto es el nombre del fichero manipulado SIN LA EXTENSION.</p>
+<p class="aviso"><strong>IMPORTANTE: SÓLO TENÉIS UNA OPORTUNIDAD PARA RESOLVER ESTE RETO.</strong></p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/40097f9eb288a883211e30fab8aee302/osint-shadow-basico.zip" rel="noopener"><span class="nombre">osint-shadow-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 10 ═══════════════ -->
+<section class="reto" id="mlg-10">
+<div class="reto-cab">
+  <p class="numero">RETO 10 · OSINT Y FORENSE</p>
+  <h2>Discos duros virtuales</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>OSINT y Forense</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>35</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Si habéis manejado una máquina virtual, sabréis que el “disco duro” de esa máquina virtual es en sí también virtual - es otro archivo que contiene un sistema de ficheros.</p>
+<p>Ahora bien, ¿podríamos usar programas para abrir y analizar esos sistemas de ficheros, como por ejemplo encontrar archivos borrados y mirar su contenido?</p>
+<p>Para resolver este reto, debéis analizar el archivo adjunto y extraer el contenido de sus archivos borrados.</p>
+<p>La solución a este reto es el texto dentro del fichero.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/b3b16291bffc1e63e1987a9b393d0173/for-ftk-basico.zip" rel="noopener"><span class="nombre">for-ftk-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 11 ═══════════════ -->
+<section class="reto" id="mlg-11">
+<div class="reto-cab">
+  <p class="numero">RETO 11 · MISCELANEA</p>
+  <h2>Blockchain - Introducción</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Miscelanea</dd></div><div><dt>Nivel</dt><dd>—</dd></div><div><dt>Puntos</dt><dd>20</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>La red Bitcoin suele utilizarse para transferir dinero digital (Bitcoin) entre personas. Pero hace muchos años, alguien utilizo la red Bitcoin para poner un reto: Quien encontrase una colisión a la función hash SHA-1, podría llevarse 2,5 BTC (aprox. 150.000 EUR hoy en día). Y el 27 de febrero de 2017 alguien se llevó esa recompensa... para poco después enviarla a una "casa de cambio" y cambiarla por dinero, unos 5.000 EUR de la época. Que poca paciencia...</p>
+<p>Nuestro objetivo es trazar las transacciones en la blockchain, partiendo de la dirección de ese reto (37k7toV1Nv4DfmQbmZ8KuZDQCYK9x5KpzP) y la fecha de la transacción original mencionada arriba, para descubrir a que “casa de cambio” se transfirieron esos Bitcoin.</p>
+<p>Para resolver este reto, sólo necesitas el explorador de bloques de la red de Bitcoin conocido como “Arkham” (<a href="https://intel.arkm.com" rel="noopener">https://intel.arkm.com</a>). En este explorador de bloques no sólo vemos los orígenes y destinos de las transacciones, sino también si el destino de una transacción monetaria es una entidad conocida (p.ej. “Coinbase”, ver <a href="https://intel.arkm.com/explorer/tx/00cee2ad558dc1ba20a583734cbd20de1cda7619b7e5d729215f844ba85b9466" rel="noopener">https://intel.arkm.com/explorer/tx/00cee2ad558dc1ba20a583734cbd20de1cda7619b7e5d729215f844ba85b9466</a>)</p>
+<p>La solución de este reto es el nombre e identificador de la “casa de cambios” asociado a la transacción monetaria. Si el resultado fuera el ejemplo anterior, sería “Coinbase (3DnWm)” (sin comillas)</p>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 12 ═══════════════ -->
+<section class="reto" id="mlg-12">
+<div class="reto-cab">
+  <p class="numero">RETO 12 · MISCELANEA</p>
+  <h2>Certificados Digitales (1)</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Miscelanea</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>20</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Tras establecer una conexión con un servidor, el protocolo de seguridad trata de autenticar la identidad de este, por lo que el servidor nos envía su certificado digital (fichero “ServerCert.crt”) junto con el de la autoridad certificadora (fichero “CertIssuerCA.crt”) que lo ha emitido. No obstante, a pesar de tener ambos certificados digitales, nuestro software cliente es incapaz de autenticar al servidor. ¿Cuál es el problema?</p>
+<p>Para resolver este reto, necesitaremos el programa XCA para poder acceder a toda la información contenida dentro de cada certificado. En el siguiente enlace podéis descargar la última versión de la herramienta y también acceder a su documentación: <a href="https://hohnstaedt.de/xca/index.php" rel="noopener">https://hohnstaedt.de/xca/index.php</a></p>
+<p>La solución de este reto se descubrirá en cuanto se encuentre el problema.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/12306271f76c7d755090d7148f4b6f82/misc-cert1-basico.zip" rel="noopener"><span class="nombre">misc-cert1-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 13 ═══════════════ -->
+<section class="reto" id="mlg-13">
+<div class="reto-cab">
+  <p class="numero">RETO 13 · MISCELANEA</p>
+  <h2>Linux - Ejecutable</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Miscelanea</dd></div><div><dt>Nivel</dt><dd>Básico</dd></div><div><dt>Puntos</dt><dd>25</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Realizando un análisis forense de Helix Corp., Hemos recuperado un ejecutable Linux llamado "candado_meta" que protege una flag mediante contraseña. No disponemos de la contraseña, pero sospechamos que el desarrollador dejó demasiada información dentro del propio ejecutable.</p>
+<p>Tu objetivo es analizar el binario, descubrir la contraseña y ejecutarlo correctamente para obtener la flag.</p>
+<p>Herramientas recomendadas:</p>
+<ul class="lista"><li>strings</li><li>file</li><li>readelf</li><li>objdump</li><li>exiftool (opcional)</li></ul>
+<p>La solución de este reto es la flag que imprime el programa cuando se introduce la contraseña correcta.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/63ee03c7e6d5217900d9ab0c4cf1c5c7/misc-linux-basico.zip" rel="noopener"><span class="nombre">misc-linux-basico.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 14 ═══════════════ -->
+<section class="reto" id="mlg-14">
+<div class="reto-cab">
+  <p class="numero">RETO 14 · MISCELANEA</p>
+  <h2>Blockchain (1)</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Miscelanea</dd></div><div><dt>Nivel</dt><dd>Avanzado</dd></div><div><dt>Puntos</dt><dd>40</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>Durante la investigación del robo de datos de Helix Corp. hemos descubierto algo inesperado: el empleado jmartinez, que ha desaparecido sin dejar rastro, gestionaba fondos en Bitcoin fuera de los canales corporativos oficiales.</p>
+<p>El equipo forense ha recuperado un fragmento del log del servidor de aplicaciones. En él se registra que jmartinez realizó una transferencia de 5.500.000 satoshis desde su dirección conocida.</p>
+<p>Nuestro objetivo es trazar las transacciones en la blockchain para descubrir donde jmartinez ha transferido los fondos.</p>
+<p>Para resolver este reto, sólo necesitas el explorador de bloques de la red de pruebas de Bitcoin: <a href="https://mempool.space/signet" rel="noopener">https://mempool.space/signet</a></p>
+<p>La solución de este reto es una dirección bitcoin (tb1...) con un saldo final exacto de 800.000 satoshis (0.008 sBTC) que no han sido gastados.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://hackers26.nics.uma.es/files/b1fd19647a34c0e056df318ee54d1222/misc-block1y2-avanzado.zip" rel="noopener"><span class="nombre">misc-block1y2-avanzado.zip</span><span class="peso">plataforma</span><span class="que">Material del reto. Se descarga desde Hackers26 con la sesión iniciada.</span></a></li>
+  </ul>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+<!-- ═══════════════ MLG RETO 15 ═══════════════ -->
+<section class="reto" id="mlg-15">
+<div class="reto-cab">
+  <p class="numero">RETO 15 · RETO FORENSE GUIONIZADO</p>
+  <h2>Reto (1)</h2>
+  <dl class="ficha"><div><dt>Categoría</dt><dd>Reto Forense Guionizado</dd></div><div><dt>Nivel</dt><dd>—</dd></div><div><dt>Puntos</dt><dd>50</dd></div><div><dt>Estado</dt><dd>Pendiente</dd></div></dl>
+</div>
+<div class="reto-cuerpo">
+  <h3>Enunciado</h3>
+<p>En la policia hemos recibido un powerpoint desde una dirección de correo anónima con jurisdicción fuera de España, avisando de un posible acto terrorista.</p>
+<p>Se hace por tanto esencial analizar dicho powerpoint para encontrar cualquier pista sobre el autor de esa amenaza. Hay que prestar especial atención a aquellos documentos que guarden metadatos que indiquen quien ha sido su creador.</p>
+<p>Para resolver este reto, debes utilizar powerpoint, asi como programas capaces de analizar los metadatos de ficheros (powerpoint, imágenes, ficheros comprimidos...).</p>
+<p>La solución a este reto comienza con “flag_”.</p>
+  <h3>Ficheros</h3>
+  <ul class="ficheros">
+    <li><a href="https://consigna.uma.es/?s=download&amp;token=c915e9f9-f5c5-4c3a-85f0-67013937efa7" rel="noopener"><span class="nombre">Enlace de descarga (consigna UMA)</span><span class="peso">externo</span><span class="que">El material de este reto se reparte por consigna.uma.es.</span></a></li>
+  </ul>
+  <h3>Pistas</h3>
+  <details><summary>Pista 1 · Quiero extraer las imágenes <span class="spoiler">15 pts</span></summary><div class="dentro"><p>¿Sabes que un fichero powerpoint moderno no es más que un fichero comprimido, y que puedes extraer sus contenidos como si de un .zip se tratase?</p></div></details>
+  <details class="solucion"><summary>Resolución <span class="spoiler">pendiente</span></summary><div class="dentro"><p>Todavía sin resolver. Se añadirá aquí el paso a paso cuando esté.</p></div></details>
+</div>
+</section>
+  </main>
+  <footer><p>Página personal, sin relación oficial con la organización. Enunciados y material de la plataforma Hackers26 (hackers26.nics.uma.es), NICS · Universidad de Málaga. Los ficheros se descargan desde la plataforma con la sesión iniciada.</p></footer>
+  </div>
+
+  <div class="apartado" id="ap-rap" data-ctf="rap" hidden>
   <section class="heroe">
     <p class="eyebrow">Retos RAP · Para practicar en la charla</p>
     <h1>Retos <span>RAP</span></h1>
@@ -923,10 +2034,10 @@ function carrusel(ap) {
 
 /* ================= Apartados: Talent4Cyber / Encuentro Málaga ================= */
 (() => {
-  const aps = { rap: document.getElementById('ap-rap') };
+  const aps = { t4c: document.getElementById('ap-t4c'), mlg: document.getElementById('ap-mlg'), rap: document.getElementById('ap-rap') };
   const nombres = { t4c: 'talent', mlg: 'malaga', rap: 'rap' };
   const titulos = { t4c: 'CTF Talent4Cyber · Retos', mlg: 'CTF Encuentro Málaga · Retos', rap: 'Retos RAP' };
-  const carr = { rap: carrusel(aps.rap) };
+  const carr = { t4c: carrusel(aps.t4c), mlg: carrusel(aps.mlg), rap: carrusel(aps.rap) };
   const links = [...document.querySelectorAll('.selector a')];
   let actual = null;
 
@@ -946,7 +2057,9 @@ function carrusel(ap) {
   }
   function segunHash() {
     const h = location.hash.slice(1);
-    mostrar('rap', h !== 'rap' && h !== '');
+    if (h === 'malaga' || h.startsWith('mlg-')) mostrar('mlg', h !== 'malaga');
+    else if (h === 'rap' || h.startsWith('rap-')) mostrar('rap', h !== 'rap');
+    else mostrar('t4c', h !== 'talent' && h !== '');
     if (h && h !== 'malaga' && h !== 'talent' && h !== 'rap') {
       const el = document.getElementById(h);
       if (el) requestAnimationFrame(() => el.scrollIntoView());

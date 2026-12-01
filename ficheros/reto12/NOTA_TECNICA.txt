@@ -1,0 +1,38 @@
+UNIDAD DE ANALISIS DE FIRMWARE — BALIZA ES-TAR-04
+==================================================
+
+Material .... implante.elf
+Formato ..... ELF 32 bits, ARM (EABI5), enlazado estaticamente, sin simbolos
+Origen ...... particion de firmware de la baliza "Punta Carnero"
+
+Antecedentes
+------------
+El firmware de la baliza ha sido modificado para alterar de forma intermitente
+la senal emitida. La alteracion no es permanente: solo se dispara cuando el
+implante recibe su codigo de activacion por el canal de mantenimiento.
+
+Interfaz observada
+------------------
+    implante.elf <codigo-activacion-hex>
+
+El codigo son 30 bytes en hexadecimal (60 caracteres). Con cualquier otro valor
+el binario responde con el mensaje de ciclo nominal y termina.
+
+Observaciones del analista
+--------------------------
+  - `strings` no devuelve nada util: el valor de activacion NO existe como
+    cadena en el binario. Se construye byte a byte en memoria y solo despues de
+    superar TODAS las comprobaciones.
+  - La comprobacion esta encadenada: 30 condiciones que deben cumplirse a la
+    vez. Ademas, las posiciones impares dependen tambien de la anterior, asi
+    que no se despeja leyendo constantes una a una.
+  - Se recomienda ejecucion simbolica en lugar de analisis manual exhaustivo.
+
+Ejecucion (si se opta por ejecutar)
+-----------------------------------
+    qemu-arm-static ./implante.elf <hex>
+
+Objetivo
+--------
+Localizar la condicion exacta de activacion. El valor que emite el binario al
+activarse es la flag, en formato T4C{...}.

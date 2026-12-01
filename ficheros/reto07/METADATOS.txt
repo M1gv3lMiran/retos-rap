@@ -1,0 +1,41 @@
+CONTENEDOR CIFRADO RECUPERADO — INFORME DE HALLAZGO
+====================================================
+
+Origen ........... /var/lib/naval/.cache/ del servidor de planificacion
+Fichero .......... contenedor_fantasma.bin
+Tamano ........... (ver fichero)
+
+Cabecera legible
+----------------
+  offset  tam  campo
+  0       8    magia   "GHOSTC1\0"
+  8       8    nonce   uint64 big-endian, publicado por el propio contenedor
+  16      16   IV      AES-CBC
+  32      4    longitud del texto claro, uint32 big-endian
+  36      ..   cuerpo cifrado
+
+Lo que sabemos del appliance que lo genero
+------------------------------------------
+  - No usa el generador criptografico del sistema. Deriva todo su material
+    del generador pseudoaleatorio por defecto del lenguaje.
+  - Lo reinicializa en cada arranque a partir del reloj del sistema.
+  - El nonce de la cabecera sale de ese mismo material.
+
+Anotacion al margen (sin verificar)
+-----------------------------------
+El operador que recupero el fichero apunta: «el cuerpo cifrado mide un multiplo
+exacto de 16, asi que es CBC con relleno; si diera con un servicio que acepte
+el contenedor y distinga relleno valido de invalido, se podria descifrar sin
+tocar la clave». No se ha localizado ningun servicio que lo acepte.
+
+Ventana temporal del hallazgo
+-----------------------------
+  El fichero se creo entre:
+      2026-02-13T22:00:00Z
+      2026-02-14T02:00:00Z
+  (marcas de tiempo del sistema de ficheros, coherentes entre si)
+
+Objetivo
+--------
+Descifrar el contenedor. Uno de los ficheros de texto que hay dentro contiene
+la llave, en formato T4C{...}.

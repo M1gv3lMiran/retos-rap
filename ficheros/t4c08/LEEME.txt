@@ -1,0 +1,31 @@
+UNIDAD DE INTELIGENCIA DE FUENTES ABIERTAS — CARPETA DE TRABAJO
+===============================================================
+
+Hipótesis
+---------
+El acceso inicial no se obtuvo por explotación remota, sino con la credencial
+válida de un empleado con acceso privilegiado, expuesta involuntariamente.
+
+Punto de partida
+----------------
+El manifiesto interceptado (Reto 1) cita al agente consignatario y su correo
+corporativo. Ese es el único dato de partida.
+
+Material adjunto (volcado estático; no hay conexión a Internet en el reto)
+-------------------------------------------------------------------------
+  perfiles_publicos/          Tres páginas públicas recuperadas por el equipo
+                              de reconocimiento.
+  mli-tracking-tools.bundle   Repositorio git completo (bundle). Se restaura con:
+
+                                  git clone mli-tracking-tools.bundle repo
+                                  cd repo
+
+Advertencia del analista
+------------------------
+El estado actual del repositorio está limpio. Eso no significa que siempre lo
+haya estado.
+
+Entrega
+-------
+El identificador de la credencial filtrada, normalizado, en formato T4C{...}
+(solo el identificador, no el secreto).

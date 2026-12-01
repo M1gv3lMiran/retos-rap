@@ -1,0 +1,4 @@
+/dev/sda1 on / type ext4 (rw,relatime)
+/dev/sda2 on /var type ext4 (rw,relatime)
+tmpfs on /run type tmpfs (rw,nosuid,nodev,mode=755)
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)

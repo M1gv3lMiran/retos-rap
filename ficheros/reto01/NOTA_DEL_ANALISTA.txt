@@ -1,0 +1,34 @@
+UNIDAD DE RECONOCIMIENTO — REGISTRO DE INTERCEPTACIÓN
+=====================================================
+
+Origen  : sesión TLS terminada del portal del proveedor logístico
+Fecha   : 2026-02-12
+Analista: (sin asignar)
+
+Material recuperado
+-------------------
+  manifiesto_carga.enc      Manifiesto de carga cifrado. Formato:
+                              [ 256 bytes ] clave de sesión envuelta con RSA-OAEP
+                              [  16 bytes ] IV
+                              [    resto  ] cuerpo AES-256-CBC (padding PKCS#7)
+
+  clave_proveedor_A.pem     Clave pública con la que se envolvió la clave de sesión.
+  clave_proveedor_B.pem     Clave pública de un segundo contrato del mismo proveedor,
+                            recuperada de otra captura. Se adjunta por si sirve.
+
+Nota del equipo de captura
+--------------------------
+El proveedor genera las claves en un appliance de bajo coste, durante el
+arranque del servicio. Las dos que se adjuntan se emitieron con pocos minutos
+de diferencia.
+
+Anotación al margen (sin verificar)
+-----------------------------------
+El analista de guardia apunta: «módulo de 2048 bits, exponente 65537, nada
+llamativo a simple vista. Convendría contrastar contra las bases de claves
+débiles publicadas y, si no sale, plantear factorización directa». No consta
+que llegara a hacer ninguna de las dos cosas.
+
+Objetivo
+--------
+Recuperar la referencia de envío real. Formato de entrega: T4C{...}

@@ -1,0 +1,31 @@
+{
+  "curva": "secp256k1",
+  "clave_publica": {
+    "x": "0x88931126f02c0f7b8ac8fa3194c5fc5795c272289ae848d2b0e9fbab322ca2c9",
+    "y": "0x52143b3fdeef15baaf82ae98d741f935b30ac2c270c8937ced620f48be36af67"
+  },
+  "digesto": "SHA-256 del mensaje, reducido modulo n",
+  "mensajes": [
+    {
+      "id": "ORDOP-041",
+      "claro": "ORDOP 041/26 CONVOY ESTRECHO // SALIDA ALG 14FEB0300Z // ESCOLTA PATRULLERO P-72 // RUTA ALG-CEU DIRECTA",
+      "firma": {
+        "r": "0xa752f26e000d2e808593a4cea21d9266dc9ef106063078da55c53aab8b9f30e2",
+        "s": "0x716ec9a5e1e6a1b05f2bd9cdf833427b7e1055511326b92262d2cf3f654c6ae2"
+      }
+    },
+    {
+      "id": "ORDOP-042",
+      "claro": "ORDOP 042/26 CONVOY ESTRECHO // CORRECCION: ESCOLTA P-72 RELEVADA POR P-75 // RESTO SIN NOVEDAD",
+      "firma": {
+        "r": "0xa752f26e000d2e808593a4cea21d9266dc9ef106063078da55c53aab8b9f30e2",
+        "s": "0xc0b603e097b077a912f5c1362bcdb2df9224f6acf972581fe77e40a13efcaa4e"
+      }
+    },
+    {
+      "id": "ORDOP-043",
+      "claro": null,
+      "cifrado": "mensaje_03.enc"
+    }
+  ]
+}
