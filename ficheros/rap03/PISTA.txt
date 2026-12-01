@@ -1,0 +1,3 @@
+La barra secreta del disco esta en barra.hex.
+El productor dice que la "cifro" con un XOR de una sola letra (un byte),
+la misma para todo el fichero. El formato de la flag es RAP{...}.

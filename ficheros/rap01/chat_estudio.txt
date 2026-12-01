@@ -1,0 +1,17 @@
+REGISTRO DEL CHAT DEL ESTUDIO — canal #sesion-nocturna
+Exportado del portátil del estudio el 21-11-2026. Horas en UTC.
+=====================================================================
+
+[23:02:11] mc_byte    : ya estoy en el estudio, enciendo la mesa
+[23:02:40] dj_nonce   : guay. el productor no quiere que la barra final se filtre antes del lanzamiento
+[23:03:05] mc_byte    : pues no la pongas en claro por aqui, que esto lo lee todo el mundo
+[23:04:17] dj_nonce   : tranqui, te la paso "protegida"
+[23:04:52] dj_nonce   : bm8gZXMgYXF1aSwgc2lndWUgYnVzY2FuZG8gOyk=
+[23:05:30] mc_byte    : eso es base64, lo saca cualquiera xd
+[23:05:58] dj_nonce   : jaja era una prueba. la buena va con TRES capas, no la saca nadie
+[23:07:44] dj_nonce   : 3d3d516679526a636d467a59664e334d66426a62664a484e6a4e58646d427a6551466b55
+[23:08:10] mc_byte    : eso no esta cifrado, solo esta escondido... sin clave no hay cifrado
+[23:08:36] dj_nonce   : bueno, a ver quien la saca. pista: lo ultimo que hice fue pasarlo a hex
+[23:09:02] mc_byte    : y antes le diste la vuelta, como en la macro aquella, no?
+[23:09:15] dj_nonce   : no digo nada 🤐
+[23:31:47] mc_byte    : me piro, cierro sesion

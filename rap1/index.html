@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RAP-01 · Barra escondida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--display:"Chakra Petch",system-ui,sans-serif;--texto:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --fondo:#090405;--panel:rgba(20,8,11,.72);--borde:rgba(255,58,76,.24);--rojo:#ff2e43;--rojo-suave:#ff8590;--acento-rgb:255,46,67;
+  --tinta:#f5eaeb;--gris:#b5999d;--velo:rgba(9,4,5,.7);--pre:#070304;--ok:#5fd39a;--aviso:#ffc35a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.65 var(--texto);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 80% 50% at 85% -10%,rgba(var(--acento-rgb),.16),transparent 60%),
+    linear-gradient(rgba(var(--acento-rgb),.045) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--acento-rgb),.045) 1px,transparent 1px);
+  background-size:auto,44px 44px,44px 44px;background-attachment:fixed}
+a{color:var(--rojo-suave)}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:3px}
+code,kbd{font:500 .88em/1.4 var(--mono)}
+p code,li code,td code{background:rgba(var(--acento-rgb),.1);border:1px solid rgba(var(--acento-rgb),.18);padding:1px 5px;overflow-wrap:anywhere}
+pre code,.herr li>code{background:none!important;border:0!important;padding:0!important}
+kbd{border:1px solid var(--borde);border-bottom-width:2px;padding:1px 5px;background:var(--velo)}
+.envoltura{max-width:880px;margin:0 auto;padding:0 16px}
+@media (min-width:600px){.envoltura{padding:0 28px}}
+
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0}
+.volver{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--tinta);text-decoration:none;border:1px solid var(--borde);padding:10px 12px;background:var(--velo)}
+.volver:hover{border-color:var(--rojo);color:#fff}
+.saltos{display:flex;gap:4px}
+.saltos a{display:grid;place-items:center;width:34px;height:34px;font:600 12px/1 var(--mono);color:var(--gris);text-decoration:none;border:1px solid transparent}
+.saltos a:hover{color:var(--tinta);border-color:var(--borde)}
+.saltos a[aria-current="page"]{color:#fff;background:rgba(var(--acento-rgb),.22);border-color:rgba(var(--acento-rgb),.5)}
+
+.heroe{padding:clamp(28px,7vw,72px) 0 28px}
+.eyebrow{font:600 12px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--rojo);margin:0 0 14px}
+h1{font:700 clamp(38px,7.5vw,76px)/.98 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 40px rgba(var(--acento-rgb),.3)}
+.lead{max-width:60ch;color:var(--gris);font-size:clamp(16px,1.7vw,18px);margin:20px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.chips li{font:500 12px/1 var(--mono);padding:7px 10px;border:1px solid var(--borde);background:var(--velo)}
+.chips li b{color:var(--rojo-suave);font-weight:600}
+
+section{margin:0 0 28px}
+h2{font:600 clamp(22px,3vw,28px)/1.15 var(--display);margin:0 0 14px}
+.panel{background:var(--panel);border:1px solid var(--borde);padding:clamp(18px,3.4vw,28px);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.material{display:grid;gap:16px}
+@media (min-width:720px){.material{grid-template-columns:1fr 1.25fr}}
+.material h3{font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:0 0 12px}
+.ficheros{list-style:none;margin:0 0 14px;padding:0;font:500 14px/1.9 var(--mono)}
+.ficheros a{text-decoration:none}
+.ficheros a:hover{text-decoration:underline}
+.boton{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--mono);color:#fff;text-decoration:none;background:rgba(var(--acento-rgb),.2);border:1px solid var(--rojo);padding:12px 14px;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.boton:hover{background:rgba(var(--acento-rgb),.35)}
+.herr{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.herr li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline}
+.herr .para{grid-column:2;color:var(--gris);font-size:14px;line-height:1.45}
+.herr a,.herr li>code{font-weight:600}
+.tipo{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 6px;border:1px solid}
+.tipo-on{color:var(--ok);border-color:rgba(95,211,154,.4)}
+.tipo-term{color:var(--aviso);border-color:rgba(255,195,90,.4)}
+.sin-ia{margin:16px 0 0;font-size:14px;color:var(--gris);border-top:1px solid rgba(var(--acento-rgb),.15);padding-top:12px}
+
+.idea{border-left:3px solid var(--rojo);background:linear-gradient(90deg,rgba(var(--acento-rgb),.12),rgba(var(--acento-rgb),.02));padding:18px 20px}
+.idea h2{font-size:15px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rojo-suave);margin-bottom:8px}
+.idea p{margin:0;font-size:17px}
+
+.pasos{list-style:none;margin:0;padding:0;counter-reset:paso}
+.paso{position:relative;padding:0 0 30px 58px;counter-increment:paso}
+.paso::before{content:counter(paso,decimal-leading-zero);position:absolute;left:0;top:0;width:40px;height:40px;display:grid;place-items:center;font:700 15px/1 var(--mono);color:#fff;
+  background:rgba(var(--acento-rgb),.2);border:1px solid var(--rojo);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+.paso::after{content:"";position:absolute;left:19.5px;top:48px;bottom:8px;width:1px;background:linear-gradient(var(--borde),transparent)}
+.paso:last-child::after{display:none}
+.paso h3{font:600 clamp(19px,2.4vw,22px)/1.25 var(--display);margin:6px 0 10px}
+.paso p{margin:0 0 12px}
+.paso ul,.paso ol.mini{margin:0 0 12px;padding-left:20px}
+.paso li{margin:0 0 6px}
+@media (max-width:520px){.paso{padding-left:0}.paso::before{position:static;margin-bottom:10px}.paso::after{display:none}}
+
+.bloque{margin:0 0 14px;border:1px solid var(--borde);background:var(--pre);min-width:0}
+.bloque-cab{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;border-bottom:1px solid rgba(var(--acento-rgb),.14);
+  font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.bloque pre{margin:0;padding:12px 14px;overflow-x:auto;font:400 13px/1.55 var(--mono);color:#f1dfe1;tab-size:4}
+.salida{border-style:dashed;background:rgba(0,0,0,.35)}
+.salida .bloque-cab{color:var(--ok);padding-top:9px;padding-bottom:9px}
+.salida pre{color:#cfe9da}
+.copiar{font:600 11px/1 var(--mono);color:var(--tinta);background:transparent;border:1px solid var(--borde);padding:6px 9px;cursor:pointer}
+.copiar:hover{border-color:var(--rojo)}
+.copiar.hecho{color:var(--ok);border-color:var(--ok)}
+
+.nota{display:grid;grid-template-columns:auto 1fr;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid;font-size:15px;line-height:1.55}
+.nota b{font:600 11px/1.8 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.nota-pista{border-color:rgba(255,195,90,.3);background:rgba(255,195,90,.05)}.nota-pista b{color:var(--aviso)}
+.nota-ojo{border-color:rgba(var(--acento-rgb),.4);background:rgba(var(--acento-rgb),.07)}.nota-ojo b{color:var(--rojo-suave)}
+.nota-alt{border-color:rgba(95,211,154,.3);background:rgba(95,211,154,.05)}.nota-alt b{color:var(--ok)}
+@media (max-width:520px){.nota{grid-template-columns:1fr;gap:4px}}
+
+.tabla{overflow-x:auto;margin:0 0 14px;border:1px solid var(--borde)}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:14px}
+td code{white-space:nowrap;overflow-wrap:normal}
+.tabla,.bloque pre{scrollbar-color:rgba(255,46,67,.45) transparent;scrollbar-width:thin}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid rgba(var(--acento-rgb),.12);vertical-align:top}
+th{font:600 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gris);background:rgba(var(--acento-rgb),.06)}
+tbody tr:last-child td{border-bottom:0}
+tr.marcada td{background:rgba(var(--acento-rgb),.16);color:#fff}
+
+.errores{margin:0;padding-left:20px}
+.errores li{margin:0 0 8px}
+details.flag{border:1px solid var(--rojo);background:rgba(var(--acento-rgb),.08)}
+details.flag summary{cursor:pointer;padding:16px 18px;font:600 14px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
+details.flag summary::-webkit-details-marker{display:none}
+details.flag summary::after{content:"+";color:var(--rojo)}
+details.flag[open] summary::after{content:"−"}
+details.flag .contenido{padding:0 18px 18px}
+details.flag code.f{display:block;font:600 clamp(14px,2.6vw,19px)/1.4 var(--mono);color:#ff4d5c;overflow-wrap:anywhere;text-shadow:0 0 14px rgba(var(--acento-rgb),.4)}
+
+.vecinos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:40px 0 0;padding:0 0 48px}
+.vecinos a{display:block;padding:16px;border:1px solid var(--borde);background:var(--velo);text-decoration:none;color:var(--tinta);min-width:0}
+.vecinos a:hover{border-color:var(--rojo)}
+.vecinos small{display:block;font:600 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--rojo)}
+.vecinos span{font:600 17px/1.3 var(--display)}
+.vecinos .sig{text-align:right;grid-column:2}
+.comprobar{margin:0;max-width:640px}
+.comprobar .c-tit{display:block;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rojo-suave);margin:0 0 10px}
+.c-fila{display:flex;gap:8px}
+.c-fila input{flex:1;min-width:0;font:500 15px/1 var(--mono);color:var(--tinta);background:var(--pre);border:1px solid var(--borde);padding:12px}
+.c-fila input:focus{outline:none;border-color:var(--rojo);box-shadow:0 0 0 3px rgba(var(--acento-rgb),.18)}
+.c-fila button{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(var(--acento-rgb),.22);border:1px solid var(--rojo);padding:0 16px;cursor:pointer}
+.c-fila button:hover{background:rgba(var(--acento-rgb),.38)}
+.c-res{min-height:1.4em;margin:10px 0 0;font:500 14px/1.5 var(--mono)}
+.c-res.ok{color:var(--ok)}.c-res.mal{color:var(--aviso)}
+.comprobar.acertado input{border-color:var(--ok)}
+.comprobar.sin-flag p{color:var(--gris);margin:0}
+@media(max-width:520px){.c-fila{flex-direction:column}.c-fila button{padding:12px}}
+
+
+.cerrojo{max-width:640px;margin:10px 0 0}
+.cerrojo .c-tit{display:block;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rojo-suave);margin:0 0 10px}
+.cerrojo .c-fila{display:flex;gap:8px}
+.cerrojo input{flex:1;min-width:0;font:500 15px/1 var(--mono);color:var(--tinta);background:var(--pre);border:1px solid var(--borde);padding:12px}
+.cerrojo input:focus{outline:none;border-color:var(--rojo);box-shadow:0 0 0 3px rgba(var(--acento-rgb),.18)}
+.cerrojo button{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(var(--acento-rgb),.22);border:1px solid var(--rojo);padding:0 16px;cursor:pointer}
+.cerrojo .c-res{min-height:1.4em;margin:10px 0 0;font:500 14px/1.5 var(--mono)}
+.cerrojo .c-res.mal{color:#ffb35a}
+.candado{text-align:center;padding:30px 0 18px}.candado .emo{font-size:40px}
+.aviso-vivo{border-left:3px solid var(--aviso);background:rgba(255,195,90,.06);padding:12px 16px;margin:0 0 20px;color:var(--gris);font-size:15px}
+#protegido[hidden]{display:none}
+.cerrojo .marca{align-self:center;font:600 18px/1 var(--mono);width:1.2em}
+
+:root{--fondo:#030a06;--panel:rgba(7,22,13,.72);--borde:rgba(40,230,120,.24);--rojo:#22e07a;--rojo-suave:#8ff0b8;--acento-rgb:34,224,122;
+  --tinta:#e8f6ee;--gris:#93b3a1;--velo:rgba(3,10,6,.7);--pre:#020804}
+.bloque pre{color:#dff3e6}
+.tabla,.bloque pre{scrollbar-color:rgba(34,224,122,.45) transparent}
+</style>
+</head>
+<body>
+<div class="envoltura">
+<header class="barra">
+  <a class="volver" href="../#rap-01">← Retos RAP</a>
+  <nav class="saltos" aria-label="Paso a paso de los retos RAP"><a href="../rap1/" aria-current="page" title="Barra escondida">1</a><a href="../rap2/" title="Portada cifrada">2</a><a href="../rap3/" title="Un solo byte">3</a><a href="../rap4/" title="El cerrojo flojo">4</a></nav>
+</header>
+<header class="heroe">
+  <p class="eyebrow">Paso a paso · Retos RAP · RAP-01</p>
+  <h1>Barra escondida</h1>
+  <p class="lead">Un chat de estudio con dos mensajes raros. Uno es un señuelo; el otro lleva la barra con tres capas encima. Ninguna capa tiene clave, así que se quitan una a una.</p>
+  <ul class="chips">
+    <li><b>Categoría</b> Forense · ofuscación</li>
+    <li><b>Nivel</b> Fácil</li>
+    <li><b>Tiempo</b> ~10 min</li>
+  </ul>
+</header>
+
+<section class="panel material" aria-label="Material y herramientas">
+  <div>
+    <h3>Material</h3>
+    <ul class="ficheros"><li><a href="../ficheros/rap01/chat_estudio.txt" download>chat_estudio.txt</a></li></ul>
+    <a class="boton" href="../ficheros/rap01/material_rap01-barra-escondida.zip" download>Descargar todo (ZIP)</a>
+  </div>
+  <div>
+    <h3>Herramientas usadas</h3>
+    <ul class="herr"><li><span class="tipo tipo-on">online</span><a href="https://gchq.github.io/CyberChef/" rel="noopener" target="_blank">CyberChef</a><span class="para">From Hex → Reverse → From Base64, todo en el navegador</span></li><li><span class="tipo tipo-term">terminal</span><code>xxd · rev · base64</code><span class="para">lo mismo en una línea de terminal (vienen en Linux)</span></li></ul>
+    <p class="sin-ia">Todo se resuelve sin IA: solo estas herramientas y un poco de cabeza.</p>
+  </div>
+</section>
+<section class="idea"><h2>La idea clave</h2><p>Hex, darle la vuelta al texto y Base64 son <strong>codificaciones</strong>, no cifrados: no usan clave. Si sabes en qué orden se pusieron, las quitas en el orden contrario y sale el texto original.</p></section>
+<section><h2>Solución paso a paso</h2><ol class="pasos"><li class="paso"><h3>Lee el chat y localiza los dos mensajes raros</h3><div class="bloque"><div class="bloque-cab"><span>terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>unzip material_rap01-barra-escondida.zip -d rap1
+cat rap1/chat_estudio.txt</code></pre></div><p>Hay dos mensajes de <code>dj_nonce</code> que no son texto normal:</p><div class="tabla"><table><thead><tr><th>hora</th><th>mensaje</th><th>qué parece</th></tr></thead><tbody><tr><td>23:04:52</td><td><code>bm8gZXMgYXF1aSwg…</code></td><td>Base64 (letras, números y <code>=</code> al final)</td></tr><tr class="marcada"><td>23:07:44</td><td><code>3d3d516679526a63…</code></td><td>hex (solo 0-9 y a-f)</td></tr></tbody></table></div></li><li class="paso"><h3>Descarta el señuelo</h3><div class="bloque"><div class="bloque-cab"><span>terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>echo &#x27;bm8gZXMgYXF1aSwgc2lndWUgYnVzY2FuZG8gOyk=&#x27; | base64 -d</code></pre></div><div class="bloque salida"><div class="bloque-cab"><span>lo que deberías ver</span></div><pre><code>no es aqui, sigue buscando ;)</code></pre></div><p>Justo después lo confirma: <em>«era una prueba. la buena va con TRES capas»</em>. El bueno es el de las 23:07:44.</p></li><li class="paso"><h3>Saca el orden de las capas del propio chat</h3><p>Las pistas están en la conversación:</p><ul><li><em>«lo último que hice fue pasarlo a hex»</em> → la capa de fuera es <strong>hex</strong>.</li><li><em>«antes le diste la vuelta, como en la macro aquella»</em> → la del medio es <strong>darle la vuelta</strong> (reverse).</li><li>Y la de dentro, como en el señuelo, <strong>Base64</strong>.</li></ul><aside class="nota nota-idea"><b>Por qué funciona</b><div>Se quitan al revés de como se pusieron: primero hex, luego la vuelta, luego Base64.</div></aside></li><li class="paso"><h3>Quita las capas en CyberChef</h3><p>Abre <a href="https://gchq.github.io/CyberChef/#recipe=From_Hex('Auto')Reverse('Character')From_Base64('A-Za-z0-9%252B%2F%253D',true,false)&input=M2QzZDUxNjY3OTUyNmE2MzZkNDY3YTU5NjY0ZTMzNGQ2NjQyNmE2MjY2NGE0ODRlNmE0ZTU4NjQ2ZDQyN2E2NTUxNDY2YjU1" target="_blank" rel="noopener">esta receta de CyberChef</a> (ya trae el mensaje cargado) o móntala a mano: <code>From Hex</code> → <code>Reverse</code> → <code>From Base64</code>.</p><aside class="nota nota-pista"><b>Pista</b><div>Si después de <code>From Hex</code> ves que el texto <em>empieza</em> por <code>==</code>, ahí tienes la confirmación: es un Base64 al revés.</div></aside></li><li class="paso"><h3>O hazlo en la terminal</h3><div class="bloque"><div class="bloque-cab"><span>terminal</span><button class="copiar" type="button">Copiar</button></div><pre><code>echo &#x27;3d3d516679526a636d467a59664e334d66426a62664a484e6a4e58646d427a6551466b55&#x27; | xxd -r -p | rev | base64 -d; echo</code></pre></div><div class="bloque salida"><div class="bloque-cab"><span>lo que deberías ver</span></div><pre><code>RAP{••••••}</code></pre></div></li></ol></section>
+<section class="panel"><h2>Errores típicos</h2><ul class="errores"><li>Quedarse con el primer Base64 (el señuelo).</li><li>Quitar las capas en el orden en que se pusieron en vez de al revés.</li><li>Hacer <code>From Base64</code> sin darle antes la vuelta: sale basura.</li></ul></section>
+<section class="panel"><h2>Comprueba tu flag</h2>
+  <p class="lead" style="margin:0 0 16px">Sigue los pasos y saca la flag tú. Cuando la tengas, pégala aquí. No la escribimos en la página a propósito.</p>
+  <form class="comprobar" data-h="5b93cd4190a928cdd5fbaf47ec0774ca0dd0af9800ca44a966717be764200c02" autocomplete="off"><label class="c-tit" for="f-rap-01">Comprobar flag</label><div class="c-fila"><input id="f-rap-01" name="flag" type="text" spellcheck="false" placeholder="RAP{...}"><button type="submit">Comprobar</button></div><p class="c-res" aria-live="polite"></p></form>
+</section>
+
+<nav class="vecinos" aria-label="Otros retos RAP"><span></span><a class="sig" href="../rap2/"><small>RAP-02 →</small><span>Portada cifrada</span></a></nav>
+</div>
+<script>
+window.wireTut=function(root){
+root.querySelectorAll('form.comprobar').forEach(function(f){
+  var hs=(f.dataset.h||'').split(','), inp=f.querySelector('input'), out=f.querySelector('.c-res');
+  function sha(s){return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v=inp.value.trim().normalize('NFC'); if(!v) return;
+    if(!window.crypto||!crypto.subtle){out.className='c-res mal';out.textContent='Hace falta HTTPS para comprobarla aquí.';return;}
+    sha(v).then(function(h1){return sha(v.toUpperCase()).then(function(h2){
+      var ok=hs.indexOf(h1)>=0||hs.indexOf(h2)>=0;
+      f.classList.toggle('acertado',ok);
+      out.className='c-res '+(ok?'ok':'mal');
+      if(!ok){out.textContent='✗ No es esa. Revisa mayúsculas, llaves y guiones bajos.';return;}
+      out.textContent='✓ ¡Correcta!';
+      if(f.dataset.base&&window.t4cUnlock){window.t4cUnlock(v).then(function(K){if(K)out.textContent='✓ ¡Correcta! Ya puedes abrir los paso a paso de los retos avanzados.';});}
+    })});
+  });
+});
+
+root.querySelectorAll('.copiar').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.closest('.bloque').querySelector('code').innerText;
+    var ok=function(){b.textContent='Copiado';b.classList.add('hecho');setTimeout(function(){b.textContent='Copiar';b.classList.remove('hecho')},1600)};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){})}
+  });
+});
+};
+wireTut(document);
+</script>
+
+</body>
+</html>

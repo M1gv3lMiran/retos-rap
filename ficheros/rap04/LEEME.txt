@@ -1,0 +1,11 @@
+cerrojo: binario ELF de Linux x86-64 (sin simbolos).
+
+El productor hizo este "cerrojo" para comprobar si te sabes la barra final
+del tema sin tener que escribirla en ningun chat. Dice que la barra NO esta
+escrita dentro del programa.
+
+  $ ./cerrojo
+  == cerrojo del estudio ==
+  Contrasena de la barra: 
+
+Para resolverlo NO hace falta ejecutarlo ni adivinar. Formato: RAP{...}

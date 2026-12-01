@@ -1,0 +1,12 @@
+NOTA DEL PRODUCTOR
+==================
+
+La portada del disco no puede filtrarse antes del lanzamiento, asi que la he
+cifrado con mi herramienta casera:
+
+  - Cada byte del fichero se combina con XOR con un byte de la clave.
+  - La clave es corta (cabe en un tuit... de los cortos) y se repite
+    una y otra vez hasta el final del fichero.
+  - El fichero original era la portada en PNG, tal cual salio del editor.
+
+Nadie va a sacar la clave: no la he apuntado en ningun sitio.
