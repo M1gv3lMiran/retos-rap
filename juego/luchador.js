@@ -22,14 +22,14 @@ const Luchador = (() => {
   const HAKAMA = ['#45454f', '#72727e', '#9c9ca8'], HAKAMA_ATRAS = ['#34343d', '#55555f', '#6f6f7a'];
   const SAYA = ['#143528', '#2c6a4c', '#4e9a72'], OBI = ['#a5531a', '#e2892c', '#ffc46a'], ZORI = ['#8a2a1c', '#d2482c', '#f0844a'], TABI = ['#b4aea0', '#ebe6da', '#ffffff'], CAMISA = ['#bdb6a8', '#ebe6db'];
   const FORMAS = [
-    { nombre: 'Aprendiz',         desde: 0,    ...PELO_NEGRO, arma: null,      alcance: 0,  dano: 0 },
+    { nombre: 'Aprendiz',         desde: 0,    ...PELO_NEGRO, arma: null,      alcance: -10,  dano: 0 },
     { nombre: 'Novicio',          desde: 100,  ...PELO_NEGRO, arma: 'baston',  alcance: 14, dano: .05 },
-    { nombre: 'Guerrero',         desde: 200,  ...PELO_NEGRO, arma: 'corta',   alcance: 16, dano: .08, hombrera: true },
-    { nombre: 'Veterano',         desde: 400,  ...PELO_NEGRO, arma: 'larga',   alcance: 22, dano: .1,  hombrera: true, capa: 1 },
-    { nombre: 'Campeón',          desde: 600,  ...PELO_NEGRO, arma: 'katana',  alcance: 24, dano: .12, hombrera: true, bufanda: true },
-    { nombre: 'Maestro',          desde: 800,  ...PELO_NEGRO, arma: 'katana2', alcance: 26, dano: .14, hombrera: true, bufanda: true, peto: true, capa: 1 },
-    { nombre: 'Leyenda',          desde: 1000, ...PELO_NEGRO, ojos: '#3fd0ff', arma: 'energia', alcance: 28, dano: .16, hombrera: true, bufanda: true, peto: true, capa: 2, aura: ['#e8fdff', '#58d8ff', '#1c6fe0'], tenue: true },
-    { nombre: 'Despertar Blanco', desde: 1200, pelo: ['#9aa4cc', '#e8edff', '#ffffff'], ojos: '#8fa6ff', arma: 'luz', alcance: 30, dano: .18, hombrera: true, bufanda: true, peto: true, capa: 2, aura: ['#ffffff', '#e4ebff', '#9aa8e0'], chispas: true, blanco: true },
+    { nombre: 'Guerrero',         desde: 200,  ...PELO_NEGRO, arma: 'corta',   alcance: 15, dano: .08, hombrera: true },
+    { nombre: 'Veterano',         desde: 400,  ...PELO_NEGRO, arma: 'larga',   alcance: 16, dano: .1,  hombrera: true, capa: 1 },
+    { nombre: 'Campeón',          desde: 600,  ...PELO_NEGRO, arma: 'katana',  alcance: 18, dano: .12, hombrera: true, bufanda: true },
+    { nombre: 'Maestro',          desde: 800,  ...PELO_NEGRO, arma: 'katana2', alcance: 20, dano: .14, hombrera: true, bufanda: true, peto: true, capa: 1 },
+    { nombre: 'Leyenda',          desde: 1000, ...PELO_NEGRO, ojos: '#3fd0ff', arma: 'energia', alcance: 22, dano: .16, hombrera: true, bufanda: true, peto: true, capa: 2, aura: ['#e8fdff', '#58d8ff', '#1c6fe0'], tenue: true },
+    { nombre: 'Despertar Blanco', desde: 1200, pelo: ['#9aa4cc', '#e8edff', '#ffffff'], ojos: '#8fa6ff', arma: 'luz', alcance: 24, dano: .18, hombrera: true, bufanda: true, peto: true, capa: 2, aura: ['#ffffff', '#e4ebff', '#9aa8e0'], chispas: true, blanco: true },
   ];
   const forma = puntos => { let f = 0; FORMAS.forEach((x, i) => { if (puntos >= x.desde) f = i; }); return f; };
 

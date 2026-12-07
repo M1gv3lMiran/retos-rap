@@ -96,7 +96,7 @@ const Motor = (() => {
       f.hpMax = 100 + 20 * st.vida; f.hp = f.hpMax; f.energia = 0;
       f.vel = 230 + 20 * st.velocidad; f.sf = 1 - .035 * st.velocidad;
       const Fo = Luchador.FORMAS[f.forma] || {};
-      f.mult = (1 + .12 * st.fuerza) * (1 + (Fo.dano || 0)); f.def = Math.min(.45, .045 * st.defensa); f.alc = Fo.alcance || 0;   // el arma alarga el golpe rápido
+      f.mult = (1 + .12 * st.fuerza) * (1 + (Fo.dano || 0)); f.def = Math.min(.45, .045 * st.defensa); f.alc = Fo.alcance || 0;   // largo de la espada de cada etapa (la primera es corta)
       f.inp = {}; f.prev = {}; f.cola = {}; f.mostrado = f.hp;
       return f;
     };
@@ -203,7 +203,7 @@ const Motor = (() => {
         if (local && !f.golpeo && f.t >= ini && f.t <= act && otro.estado !== 'ko') {
           const J = Stick.articulaciones(f), punta = f.estado === 'patada' ? J.pieF : J.manoF;
           const dx = (otro.x - f.x) * f.facing, dy = Math.abs((otro.y - 60) - punta[1]);
-          if (dx > -10 && dx < g.alcance + (f.estado === 'puno' ? f.alc : 0) && dy < 70) { f.golpeo = true; conecta(f, otro, g, punta[0], punta[1], f.estado === 'esp'); }
+          if (dx > -10 && dx < Math.max(44, g.alcance + f.alc) && dy < 70) { f.golpeo = true; conecta(f, otro, g, punta[0], punta[1], f.estado === 'esp'); }
         }
         if (f.t >= tot) { f.estado = f.enSuelo ? 'quieto' : 'salto'; f.lanzo = false; }
       }
