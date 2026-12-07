@@ -65,7 +65,16 @@ const Luchador = (() => {
   const contorno = (g, pts, col = CONTORNO) => relleno(g, pts, col, true);   // una pasada: el polígono engordado 1 px
   // perfil «selectivo»: cada pieza se contornea con una versión oscura de su propio color
   const bordeDe = col => oscurecer(col, .3);
-  const pieza = (g, pts, col) => { contorno(g, pts, bordeDe(col)); relleno(g, pts, col); };
+  // Chaikin: cada pasada corta las esquinas; las formas dejan de ser rectas y ganan volumen
+  function suave(pts, n = 1) {
+    for (let k = 0; k < n; k++) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; out.push(mitad(a, b, .25), mitad(a, b, .75)); }
+      pts = out;
+    }
+    return pts;
+  }
+  const pieza = (g, pts, col, n = 1) => { pts = suave(pts, n); contorno(g, pts, bordeDe(col)); relleno(g, pts, col); return pts; };
   function trazo(g, a, b, w, col) {
     const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2));
     g.fillStyle = C(col);
@@ -93,10 +102,12 @@ const Luchador = (() => {
     };
     const w0 = perfil[0] * K, w1 = perfil[m - 1] * K, r = o.redondo ?? .3, borde = banda(-1, 1, 0, 1);
     const pts = [[a[0] - d[0] * w0 * r, a[1] - d[1] * w0 * r], ...borde.slice(0, 7), [b[0] + d[0] * w1 * r, b[1] + d[1] * w1 * r], ...borde.slice(7)];
-    if (!o.sinBorde) contorno(g, pts, bordeDe(cols[0]));
-    relleno(g, pts, cols[1]);
+    const pts2 = suave(pts, o.suave ?? 1);
+    if (!o.sinBorde) contorno(g, pts2, bordeDe(cols[0]));
+    relleno(g, pts2, cols[1]);
     const s = n[0] * LUZ[0] + n[1] * LUZ[1] > 0 ? 1 : -1;
-    relleno(g, banda(-s * .2, -s, 0, 1), cols[0]);
+    relleno(g, banda(-s * .15, -s * .97, .04, .96), cols[0]);
+    relleno(g, banda(-s * .72, -s * .97, .08, .92), oscurecer(cols[0], .8));        // borde en sombra: da redondez
     if (cols[2]) relleno(g, banda(s * .25, s * .62, .12, .85), cols[2]);
     return { P, d, n, s };
   }
@@ -263,15 +274,8 @@ const Luchador = (() => {
       relleno(g, [...pts, ...pts.slice().reverse().map(p => [p[0] + dir * 3 * K, p[1]])], forro[0]);
       for (let k = 2; k < 8; k += 2) trazo(g, pts[k], [pts[k][0] + dir * 4 * K, pts[k][1] + 7 * K], 1, forro[0]);
     }
-    // coleta alta: sube desde el moño y cae hacia atrás
-    const moño = H(-2.4, 7.4), viento0 = Math.min(1, Math.abs(vel) / 260), coleta = [moño];
-    for (let k = 1; k <= 9; k++) {
-      const sube = (-1.9 * k + .42 * k * k) * (1 - viento0 * .5), ond = Math.sin(reloj * 6 - k * .8 + (f.semilla || 0)) * .35 * k;
-      coleta.push([moño[0] - dir * (1.25 * k + viento0 * .8 * k) * K, moño[1] + (sube + ond) * K]);
-    }
-    for (let k = 0; k < coleta.length - 1; k++) { const w = Math.max(2, Math.round((5.4 - k * .45) * K / 2)); trazo(g, coleta[k], coleta[k + 1], w + 2, bordeDe(F.pelo[0])); }
-    for (let k = 0; k < coleta.length - 1; k++) { const w = Math.max(1, Math.round((5.4 - k * .45) * K / 2)); trazo(g, coleta[k], coleta[k + 1], w, F.pelo[1]); }
-    linea(g, coleta.slice(1, 6).map(p => [p[0], p[1] - K]), 1, F.pelo[2]);
+    // moño alto (sin coleta)
+    const moño = H(-2.4, 7.4);
     // cola de la bufanda
     if (F.bufanda) {
       const t = tira(T(.98, -2.6), dir, 10, reloj, vel, .8, 1.5);
@@ -289,8 +293,8 @@ const Luchador = (() => {
       relleno(g, [L(.4, -2.4), L(1.6, -2.4), L(1.6, 5.4), L(.4, 5.2)], zori[1]);                      // sandalia roja
       relleno(g, [L(1.1, -2.4), L(1.6, -2.4), L(1.6, 5.4), L(1.1, 5.3)], zori[0]);
       trazo(g, L(-1, 2.6), L(.3, 3.3), 2, zori[2]);                                                    // tira
-      miembro(g, cad, rod, [8.4, 9, 9, 8.8], ropa);
-      const pe = miembro(g, rod, mitad(rod, pie, .86), [8.8, 9.8, 11.2, 12.6], ropa, { redondo: 0 });
+      miembro(g, cad, rod, [9, 10.4, 11.4, 11.8], ropa, { suave: 2, redondo: .1 });
+      const pe = miembro(g, rod, mitad(rod, pie, .86), [11.8, 12.2, 12.8, 13.2, 12.8], ropa, { redondo: .05, suave: 2 });
       for (const k of [-.55, -.05, .45]) trazo(g, pe.P(.1, k * .5), pe.P(1, k), 1, ropa[0]);          // pliegues
       trazo(g, pe.P(.05, .85), pe.P(1, .92), 1, ropa[2]);
       trazo(g, pe.P(1, -1), pe.P(1, 1), 1, oscurecer(ropa[0], .8));                                  // dobladillo
@@ -306,8 +310,8 @@ const Luchador = (() => {
         const A = mitad(hom, codo, -.15), B = mitad(codo, mano, .62), e = norm([B[0] - A[0], B[1] - A[1]]), q0 = [-e[1], e[0]], q = q0[1] < 0 ? [-q0[0], -q0[1]] : q0;
         const caida = (1.6 + 3.4 * Math.abs(e[0])) * K;                          // con el brazo extendido la manga cuelga más
         const S = (p, k, y = 0) => [p[0] + q[0] * k * K, p[1] + q[1] * k * K + y];
-        const mg = [S(A, -3.2), S(B, -2.6), S(B, 3, caida * .5), S(mitad(A, B, .7), 3.4, caida), S(mitad(A, B, .25), 3.4, caida * .6), S(A, 3.4, K)];
-        pieza(g, mg, ropa[1]);
+        const mg = [S(A, -3.4), S(mitad(A, B, .5), -3.8), S(B, -2.8), S(B, 3.2, caida * .5), S(mitad(A, B, .72), 4.4, caida * 1.05), S(mitad(A, B, .3), 4.2, caida * .7), S(A, 3.6, K)];
+        pieza(g, mg, ropa[1], 2);
         relleno(g, [S(B, .2, caida * .3), S(B, 2.8, caida * .55), S(mitad(A, B, .6), 3.2, caida), S(mitad(A, B, .2), 3.2, caida * .7), S(mitad(A, B, .35), 1, caida * .45)], ropa[0]);
         trazo(g, S(mitad(A, B, .12), -1.8), S(mitad(A, B, .85), -1.5), 1, ropa[2]);
         trazo(g, S(mitad(A, B, .5), .4, caida * .25), S(mitad(A, B, .45), 2.6, caida * .8), 1, ropa[0]);   // pliegue
@@ -335,16 +339,18 @@ const Luchador = (() => {
     pierna(J.cadera, J.rodB, J.pieB, true);
     {
       const hB = mitad(J.rodB, J.pieB, .86), hF = mitad(J.rodF, J.pieF, .86);
-      const falda = [T(.04, -4.6), T(.04, 4.4), mitad(J.rodF, hF, .3), hF, mitad(hF, hB, .5), hB, mitad(J.rodB, hB, .3)];
-      pieza(g, falda, HK[1]);
+      const bajo = mitad(hF, hB, .5), cae = [bajo[0], bajo[1] + 1.4 * K];
+      const falda = [T(.06, -5), T(.06, 4.8), [J.rodF[0] + dir * 3 * K, J.rodF[1]], hF, cae, hB, [J.rodB[0] - dir * 3 * K, J.rodB[1]]];
+      pieza(g, falda, HK[1], 2);
       relleno(g, [T(.04, -4.6), mitad(J.rodB, hB, .3), hB, mitad(hF, hB, .5), mitad(J.cadera, mitad(hF, hB, .5), .4)], HK[0]);
       trazo(g, mitad(J.cadera, mitad(hF, hB, .5), .25), mitad(hF, hB, .5), 1, oscurecer(HK[0], .8));
     }
     brazo(homB, J.codoB, J.manoB, true, false);
 
     /* tronco: kimono estrecho y cruzado, camisa interior y pliegues */
-    pieza(g, [T(-.02, -4.2), T(.3, -3.8), T(.62, -4.2), T(.86, -4.6), T(.98, -3.6), T(1.03, -1), T(1.03, 1.8), T(.9, 3.8), T(.72, 4), T(.5, 3.4), T(.3, 3.4), T(-.02, 4)], GI[1]);
-    relleno(g, [T(-.02, -4.2), T(.3, -3.8), T(.62, -4.2), T(.86, -4.6), T(.98, -3.6), T(.9, -2.2), T(.6, -2.4), T(.25, -2.3), T(-.02, -2.4)], GI[0]);
+    pieza(g, [T(-.02, -4.6), T(.22, -4.9), T(.45, -4.3), T(.7, -4.8), T(.88, -5), T(1, -3.8), T(1.05, -1), T(1.05, 1.8), T(.92, 4), T(.72, 4.3), T(.48, 3.8), T(.26, 4.6), T(.12, 4.9), T(-.02, 4.4)], GI[1], 2);
+    relleno(g, suave([T(-.02, -4.4), T(.22, -4.7), T(.45, -4.1), T(.7, -4.6), T(.88, -4.8), T(.98, -3.6), T(.9, -2), T(.6, -2.2), T(.3, -2.6), T(-.02, -2.4)], 2), GI[0]);
+    relleno(g, suave([T(.15, -4.5), T(.3, -4.4), T(.3, 4.2), T(.15, 4.6)], 1), GI[0]);   // sombra donde el kimono cae sobre el obi
     relleno(g, [T(.66, 1.6), T(.86, 2.8), T(.8, 3.8), T(.62, 3.4)], GI[2]);
     relleno(g, [T(1.03, -.2), T(1.03, 1.7), T(.8, 2.8)], PIEL[1]);                                    // escote
     relleno(g, [T(.96, .6), T(.96, 1.6), T(.84, 2.2)], PIEL[0]);
