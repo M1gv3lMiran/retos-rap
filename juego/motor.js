@@ -9,7 +9,7 @@
    donde mira. Brazos y piernas: [segmento superior, inferior].
    ===================================================================== */
 const Stick = (() => {
-  const MUSLO = 26, TIBIA = 26, BRAZO = 20, ANTEBRAZO = 20, TRONCO = 44, CABEZA = 11, CADERA = 50;
+  const MUSLO = 26, TIBIA = 26, BRAZO = 22, ANTEBRAZO = 21, TRONCO = 44, CABEZA = 11, CADERA = 50;
   const lerp = (a, b, k) => a + (b - a) * k;
   const GOLPES = {
     puno:   { pre: .07, act: .08, post: .13, alcance: 62, dano: 7,  empuje: 200 },
@@ -86,6 +86,7 @@ const Motor = (() => {
   function combate(canvas, o) {
     const ctx = canvas.getContext('2d');
     const lo = Object.assign(document.createElement('canvas'), { width: 320, height: 160 }), g = lo.getContext('2d');
+    const lo2 = Object.assign(document.createElement('canvas'), { width: 480, height: 240 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
     const red = o.modo === 'red' ? o.red : null;
     const esc = Escenario.crear(o.ambiente || Escenario.claves[(Math.random() * 3) | 0], o.semilla || (Math.random() * 1e9) | 0);
 
@@ -101,7 +102,8 @@ const Motor = (() => {
     const A = crear(o.jugador, 260, 1), B = crear(o.rival, 700, -1);
     const nivelB = 1 + o.rival.stats.fuerza + o.rival.stats.vida + o.rival.stats.velocidad + o.rival.stats.defensa;
     const listo = o.listo ?? Math.min(1, (nivelB - 1) / 30);
-    const parts = [], numeros = [], rafagas = [];
+    const parts = [], numeros = [], rafagas = [], impactos = [];
+    let parada = 0;                         // pausa breve al impactar: el golpe se siente
     let temblor = 0, lento = 1, tiempo = 99, inicio = esc.DUR + 1.1, construir = 0, fin = null, raf = 0, last = performance.now(), reloj = 0, envio = 0;
     let remoto = null;                      // último estado recibido del rival (modo red)
 
@@ -156,7 +158,8 @@ const Motor = (() => {
 
     /* --- golpes --- */
     function chispazo(x, y, dir, color, n, blanco) {
-      for (let k = 0; k < n; k++) parts.push({ x, y, vx: dir * rnd(40, 420) + rnd(-80, 80), vy: rnd(-380, 120), vida: rnd(.25, .6), c: blanco ? '#ffffff' : color });
+      for (let k = 0; k < n; k++) parts.push({ x, y, vx: dir * rnd(40, 420) + rnd(-80, 80), vy: rnd(-380, 120), vida: rnd(.25, .6), c: blanco ? '#ffffff' : color, s: Math.random() < .35 ? 2 : 1 });
+      impactos.push({ x, y, t: 0, c: blanco ? '#ffffff' : '#ffd23d', grande: n > 20 });
     }
     // recibe un golpe: el defensor decide si lo bloquea y cuánto le quita
     function recibir(de, bruto, empuje, dir, especial, px, py, color) {
@@ -170,6 +173,8 @@ const Motor = (() => {
       chispazo(px, py, dir, color, bloquea ? 6 : especial ? 34 : 16, bloquea);
       numeros.push({ x: de.x, y: de.y - 150, txt: bloquea ? 'BLOQUEO' : String(Math.round(d)), vida: .9, c: bloquea ? '#ffffff' : '#ffd23d' });
       temblor = Math.max(temblor, bloquea ? 3 : especial ? 16 : 7);
+      if (!bloquea) de.flash = .09;
+      parada = Math.max(parada, bloquea ? .03 : especial ? .14 : .07);
       if (de.hp <= 0) { de.estado = 'ko'; de.vy = -420; de.enSuelo = false; de.vx = dir * 380; lento = .25; }
       else if (!bloquea) { de.estado = 'dano'; de.t = 0; de.aturde = especial ? .55 : .26; if (especial) { de.vy = -360; de.enSuelo = false; } }
       return d;
@@ -181,6 +186,7 @@ const Motor = (() => {
         red.enviar('g', { b: bruto, e: g.empuje, s: especial ? 1 : 0 });
         chispazo(px, py, dir, at.color, especial ? 30 : 14, false);
         temblor = Math.max(temblor, especial ? 12 : 5);
+        de.flash = .09; parada = Math.max(parada, especial ? .14 : .07);
         return;
       }
       recibir(de, bruto, g.empuje, dir, especial, px, py, at.color);
@@ -261,20 +267,33 @@ const Motor = (() => {
     /* --- dibujo --- */
     function pintarLo(dt) {
       esc.dibujar(g, construir, reloj);
+      g2.clearRect(0, 0, 480, 240);
       if (construir < esc.DUR - .3) return;
       const orden = GOLPES[B.estado] ? [A, B] : [B, A];
-      for (const f of orden) { f.yBase = SUELO; Luchador.dibujar(g, f, Stick.articulaciones(f), reloj); }
+      for (const f of orden) { f.yBase = SUELO; Luchador.dibujar(g2, f, Stick.articulaciones(f), reloj); }
       // ráfagas de energía
       for (const r of rafagas) {
-        const x = r.x / 3, y = r.y / 3, p = 1 + Math.sin(reloj * 40) * .6;
-        Luchador.circulo(g, [x, y], Math.round(4 + p), r.col[2]); Luchador.circulo(g, [x, y], Math.round(3 + p * .5), r.col[1]); Luchador.circulo(g, [x, y], 2, r.col[0]);
+        const x = r.x / 2, y = r.y / 2, p = 1 + Math.sin(reloj * 40) * .6, d = Math.sign(r.vx);
+        g2.save(); g2.globalAlpha = .5;
+        Luchador.relleno(g2, [[x, y - 6], [x - d * 26, y - 1], [x - d * 26, y + 1], [x, y + 6]], r.col[2]);
+        g2.restore();
+        Luchador.circulo(g2, [x, y], Math.round(7 + p), r.col[2]); Luchador.circulo(g2, [x, y], Math.round(5 + p * .5), r.col[1]); Luchador.circulo(g2, [x, y], 3, r.col[0]);
+      }
+      // estrellas de impacto
+      for (let i = impactos.length - 1; i >= 0; i--) {
+        const m = impactos[i]; m.t += dt || .004; const k = m.t / .2;
+        if (k >= 1) { impactos.splice(i, 1); continue; }
+        const x = m.x / 2, y = m.y / 2, R = (m.grande ? 18 : 11) * (.4 + k);
+        g2.globalAlpha = 1 - k;
+        for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 + m.x, l = j % 2 ? R * .55 : R; Luchador.trazo(g2, [x + Math.cos(a) * l * .3, y + Math.sin(a) * l * .3], [x + Math.cos(a) * l, y + Math.sin(a) * l], j % 2 ? 1 : 2, j % 2 ? m.c : '#ffffff'); }
+        if (k < .35) Luchador.circulo(g2, [x, y], Math.round(4 * (1 - k)), '#ffffff');
       }
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i]; p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; }
         p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        g.globalAlpha = Math.min(1, p.vida * 3); g.fillStyle = p.c; g.fillRect(Math.round(p.x / 3), Math.round(p.y / 3), 1, 1);
+        g2.globalAlpha = Math.min(1, p.vida * 3); g2.fillStyle = p.c; g2.fillRect(Math.round(p.x / 2), Math.round(p.y / 2), p.s || 1, p.s || 1);
       }
-      g.globalAlpha = 1;
+      g2.globalAlpha = 1;
     }
 
     function hud() {
@@ -318,7 +337,10 @@ const Motor = (() => {
     function frame(now) {
       const real = Math.min(.04, (now - last) / 1000); last = now;
       if (fin) { fin.t += real; lento = Math.min(1, lento + real * .5); }
-      const dt = real * lento; reloj += dt; construir += real;
+      let dt = real * lento;
+      if (parada > 0) { parada -= real; dt = 0; }
+      reloj += dt; construir += real;
+      for (const f of [A, B]) f.flash = Math.max(0, (f.flash || 0) - real);
 
       if (inicio > 0) inicio -= real;
       else if (!fin) {
@@ -347,6 +369,7 @@ const Motor = (() => {
       let ox = 0, oy = 0;
       if (temblor > 0) { ox = rnd(-temblor, temblor); oy = rnd(-temblor, temblor) * .6; temblor = Math.max(0, temblor - real * 60); }
       ctx.drawImage(lo, Math.round(ox), Math.round(oy), W, H);
+      ctx.drawImage(lo2, Math.round(ox), Math.round(oy), W, H);
       ctx.textAlign = 'center'; ctx.font = '700 24px "Chakra Petch", sans-serif';
       for (let i = numeros.length - 1; i >= 0; i--) {
         const n = numeros[i]; n.vida -= real; if (n.vida <= 0) { numeros.splice(i, 1); continue; }
