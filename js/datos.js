@@ -39,14 +39,14 @@
     const r = await fetch(RAIZ + 'usuarios.txt', { cache: 'no-store' });
     if (!r.ok) throw new Error('No se pudo leer usuarios.txt');
     txt = (await r.text()).split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => {
-      const [usuario, sal, hash, color, st] = l.split(';');
+      const [usuario, sal, hash, color, st, pts] = l.split(';');
       const v = (st || '0,0,0,0').split(',').map(n => Math.max(0, Math.min(MAX_STAT, parseInt(n, 10) || 0)));
-      return { id: 'txt:' + usuario, usuario, sal, hash, color: color || '#c8283c', fuerza: v[0], vida: v[1], velocidad: v[2], defensa: v[3] };
+      return { id: 'txt:' + usuario, usuario, sal, hash, color: color || '#c8283c', fuerza: v[0], vida: v[1], velocidad: v[2], defensa: v[3], puntos: Math.max(0, parseInt(pts, 10) || 0) };
     });
     return txt;
   }
   const vacio = u => ({ id: 'txt:' + u.usuario, usuario: u.usuario, color: u.color, fuerza: u.fuerza, vida: u.vida, velocidad: u.velocidad, defensa: u.defensa,
-    puntos: 0, gastados: 0, flags: [], victorias: 0, derrotas: 0, victorias_online: 0, torneos: 0 });
+    puntos: u.puntos || 0, gastados: 0, flags: [], victorias: 0, derrotas: 0, victorias_online: 0, torneos: 0 });
   const CLAVE = u => 'arena-progreso2:' + u;
 
   const local = {
@@ -56,7 +56,10 @@
       const u = (await usuariosTxt()).find(x => x.usuario === usuario);
       if (!u || !u.sal || await pbkdf2(pass, u.sal) !== u.hash) throw new Error('Usuario o contraseña incorrectos.');
       sesion = { id: u.id, usuario: u.usuario }; escribir('arena-sesion', sesion);
-      perfil = leer(CLAVE(u.usuario), null) || vacio(u); escribir(CLAVE(u.usuario), perfil);
+      perfil = leer(CLAVE(u.usuario), null) || vacio(u);
+      for (const k of STATS) perfil[k] = Math.max(perfil[k] || 0, u[k] || 0);        // lo que diga usuarios.txt es el mínimo
+      perfil.puntos = Math.max(perfil.puntos || 0, u.puntos || 0);
+      escribir(CLAVE(u.usuario), perfil);
     },
     async registrar() { throw new Error('Para crear cuentas hace falta conectar Supabase. De momento las cuentas se crean en usuarios.txt.'); },
     async salir() { try { localStorage.removeItem('arena-sesion'); } catch (_) {} sesion = perfil = null; },
