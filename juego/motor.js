@@ -86,7 +86,7 @@ const Motor = (() => {
   function combate(canvas, o) {
     const ctx = canvas.getContext('2d');
     const lo = Object.assign(document.createElement('canvas'), { width: 320, height: 160 }), g = lo.getContext('2d');
-    const lo2 = Object.assign(document.createElement('canvas'), { width: 480, height: 240 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
+    const lo2 = Object.assign(document.createElement('canvas'), { width: 720, height: 360 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
     const red = o.modo === 'red' ? o.red : null;
     const esc = Escenario.crear(o.ambiente || Escenario.claves[(Math.random() * 3) | 0], o.semilla || (Math.random() * 1e9) | 0);
 
@@ -267,31 +267,31 @@ const Motor = (() => {
     /* --- dibujo --- */
     function pintarLo(dt) {
       esc.dibujar(g, construir, reloj);
-      g2.clearRect(0, 0, 480, 240);
+      g2.clearRect(0, 0, 720, 360);
       if (construir < esc.DUR - .3) return;
       const orden = GOLPES[B.estado] ? [A, B] : [B, A];
       for (const f of orden) { f.yBase = SUELO; Luchador.dibujar(g2, f, Stick.articulaciones(f), reloj); }
       // ráfagas de energía
       for (const r of rafagas) {
-        const x = r.x / 2, y = r.y / 2, p = 1 + Math.sin(reloj * 40) * .6, d = Math.sign(r.vx);
+        const E = Luchador.ESC, K = Luchador.K, x = r.x * E, y = r.y * E, p = 1 + Math.sin(reloj * 40) * .6, d = Math.sign(r.vx);
         g2.save(); g2.globalAlpha = .5;
-        Luchador.relleno(g2, [[x, y - 6], [x - d * 26, y - 1], [x - d * 26, y + 1], [x, y + 6]], r.col[2]);
+        Luchador.relleno(g2, [[x, y - 6 * K], [x - d * 26 * K, y - K], [x - d * 26 * K, y + K], [x, y + 6 * K]], r.col[2]);
         g2.restore();
-        Luchador.circulo(g2, [x, y], Math.round(7 + p), r.col[2]); Luchador.circulo(g2, [x, y], Math.round(5 + p * .5), r.col[1]); Luchador.circulo(g2, [x, y], 3, r.col[0]);
+        Luchador.circulo(g2, [x, y], Math.round((7 + p) * K), r.col[2]); Luchador.circulo(g2, [x, y], Math.round((5 + p * .5) * K), r.col[1]); Luchador.circulo(g2, [x, y], Math.round(3 * K), r.col[0]);
       }
       // estrellas de impacto
       for (let i = impactos.length - 1; i >= 0; i--) {
         const m = impactos[i]; m.t += dt || .004; const k = m.t / .2;
         if (k >= 1) { impactos.splice(i, 1); continue; }
-        const x = m.x / 2, y = m.y / 2, R = (m.grande ? 18 : 11) * (.4 + k);
+        const x = m.x * Luchador.ESC, y = m.y * Luchador.ESC, R = (m.grande ? 18 : 11) * Luchador.K * (.4 + k);
         g2.globalAlpha = 1 - k;
         for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 + m.x, l = j % 2 ? R * .55 : R; Luchador.trazo(g2, [x + Math.cos(a) * l * .3, y + Math.sin(a) * l * .3], [x + Math.cos(a) * l, y + Math.sin(a) * l], j % 2 ? 1 : 2, j % 2 ? m.c : '#ffffff'); }
-        if (k < .35) Luchador.circulo(g2, [x, y], Math.round(4 * (1 - k)), '#ffffff');
+        if (k < .35) Luchador.circulo(g2, [x, y], Math.round(6 * (1 - k)), '#ffffff');
       }
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i]; p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; }
         p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        g2.globalAlpha = Math.min(1, p.vida * 3); g2.fillStyle = p.c; g2.fillRect(Math.round(p.x / 2), Math.round(p.y / 2), p.s || 1, p.s || 1);
+        g2.globalAlpha = Math.min(1, p.vida * 3); g2.fillStyle = p.c; g2.fillRect(Math.round(p.x * Luchador.ESC), Math.round(p.y * Luchador.ESC), (p.s || 1) + 1, (p.s || 1) + 1);
       }
       g2.globalAlpha = 1;
     }
@@ -364,6 +364,7 @@ const Motor = (() => {
       }
 
       pintarLo(dt);
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       let ox = 0, oy = 0;

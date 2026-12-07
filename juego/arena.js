@@ -85,7 +85,7 @@
     $('#colores').innerHTML = COLORES.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c === p.color}"></button>`).join('');
     if (!formasHechas) {
       formasHechas = true;
-      $('#formas').innerHTML = Luchador.FORMAS.map((F, i) => `<div class="forma" data-i="${i}"><canvas width="192" height="216" data-fase="${i}"></canvas><b>${esc(F.nombre)}</b><small>${F.desde} pts</small></div>`).join('');
+      $('#formas').innerHTML = Luchador.FORMAS.map((F, i) => `<div class="forma" data-i="${i}"><canvas width="288" height="324" data-fase="${i}"></canvas><b>${esc(F.nombre)}</b><small>${F.desde} pts</small></div>`).join('');
       $('#formas').querySelectorAll('.forma').forEach(d => { const i = +d.dataset.i; retratoEn(d.querySelector('canvas'), () => ({ forma: i, color: Datos.perfil() ? Datos.perfil().color : '#c8283c' })); });
     }
     $('#formas').querySelectorAll('.forma').forEach(d => { const i = +d.dataset.i; d.classList.toggle('bloq', i > fi); d.classList.toggle('actual', i === fi); });
