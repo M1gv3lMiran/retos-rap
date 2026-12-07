@@ -5,90 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Arena · Retos CTF</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090405'/%3E%3Ccircle cx='16' cy='8' r='3.5' fill='none' stroke='%23ff2e43' stroke-width='2.2'/%3E%3Cpath d='M16 12v9M16 21l-5 7M16 21l5 7M16 15l-6 3M16 15l7-4' fill='none' stroke='%23ff2e43' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090405'/%3E%3Cpath d='M9 14l3-9 2 6 2-8 2 8 2-6 3 9z' fill='%23ffd84a'/%3E%3Crect x='11' y='14' width='10' height='9' fill='%23f2c28c'/%3E%3Crect x='9' y='23' width='14' height='7' fill='%23c8283c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{
-  --display:"Chakra Petch",system-ui,sans-serif;--texto:"IBM Plex Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
-  --fondo:#090405;--panel:rgba(20,8,11,.62);--borde:rgba(255,58,76,.24);
-  --rojo:#ff2e43;--rojo-suave:#ff8590;--acento-rgb:255,46,67;
-  --tinta:#f5eaeb;--gris:#b5999d;--velo:rgba(9,4,5,.62);--pre:rgba(5,2,3,.85);
-  --tarjeta-a:rgba(40,12,17,.92);--tarjeta-b:rgba(14,6,8,.94);
+  --display:"Chakra Petch",system-ui,sans-serif;--texto:"IBM Plex Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--pixel:"Press Start 2P",monospace;
+  --fondo:#0a0507;--panel:rgba(20,8,11,.62);--borde:rgba(255,120,60,.26);
+  --rojo:#ff5a2a;--rojo-suave:#ffb08a;--acento-rgb:255,90,42;--oro:#ffd84a;
+  --tinta:#f7eee8;--gris:#bba49a;--velo:rgba(10,5,7,.62);--pre:rgba(6,3,4,.85);
+  --tarjeta-a:rgba(44,16,14,.92);--tarjeta-b:rgba(16,7,8,.94);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--tinta);font:16px/1.6 var(--texto);-webkit-font-smoothing:antialiased;
-  background:radial-gradient(ellipse at 70% 0%,rgba(130,12,28,.32),transparent 60%),var(--fondo)}
+  background:radial-gradient(ellipse at 75% -10%,rgba(255,140,40,.22),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(200,40,60,.16),transparent 50%),var(--fondo)}
 .barra{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,48px)}
-.marca{font:600 13px/1 var(--mono);letter-spacing:.18em;color:var(--tinta);border:1px solid var(--borde);padding:12px 12px;background:var(--velo);text-decoration:none}
+.marca{font:600 13px/1 var(--mono);letter-spacing:.18em;color:var(--tinta);border:1px solid var(--borde);padding:12px;background:var(--velo);text-decoration:none}
 .marca b{color:var(--rojo)}
 main{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 60px}
-.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--rojo);margin:24px 0 12px}
-h1{font:700 clamp(44px,8vw,88px)/.95 var(--display);margin:0 0 14px;letter-spacing:-.01em}
-h1 span{color:var(--rojo)}
-.intro{max-width:640px;color:var(--gris);margin:0 0 36px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--oro);margin:20px 0 12px}
+h1{font:700 clamp(44px,8vw,88px)/.95 var(--display);margin:0 0 14px}
+h1 span{color:var(--oro);text-shadow:0 0 30px rgba(255,180,40,.45)}
+.intro{max-width:680px;color:var(--gris);margin:0 0 28px}
 h2{font:700 24px/1.1 var(--display);margin:0 0 16px}
+h3{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rojo-suave);margin:22px 0 12px}
 .caja{background:linear-gradient(160deg,var(--tarjeta-a),var(--tarjeta-b));border:1px solid var(--borde);padding:22px;position:relative;
   clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
-.caja::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--rojo),transparent 60%) top/100% 2px no-repeat;opacity:.4;pointer-events:none}
+.caja::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--oro),transparent 60%) top/100% 2px no-repeat;opacity:.5;pointer-events:none}
 .rejilla{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px}
 @media (max-width:880px){.rejilla{grid-template-columns:1fr}}
-.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;font:600 12px/1 var(--mono);letter-spacing:.1em;
-  text-transform:uppercase;color:#fff;background:var(--rojo);border:1px solid var(--rojo);cursor:pointer;text-decoration:none;
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;font:600 12px/1 var(--mono);letter-spacing:.1em;
+  text-transform:uppercase;color:#1a0a04;background:var(--oro);border:1px solid var(--oro);cursor:pointer;text-decoration:none;
   clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+[hidden]{display:none !important}
 .boton.sec{background:rgba(var(--acento-rgb),.14);border-color:var(--borde);color:var(--tinta)}
+.boton.peq{min-height:34px;padding:6px 12px;font-size:11px}
 .boton:disabled{opacity:.38;cursor:not-allowed}
-.boton:not(:disabled):hover{filter:brightness(1.15)}
+.boton:not(:disabled):hover{filter:brightness(1.12)}
+.nota{font:500 12px/1.5 var(--mono);color:var(--gris);margin:14px 0 0}
+input.campo{font:500 15px/1 var(--mono);color:var(--tinta);background:var(--pre);border:1px solid var(--borde);padding:11px 12px;min-width:0}
+input.campo:focus{outline:none;border-color:var(--oro)}
 
-/* tu stickman */
-.yo{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
-.yo canvas{width:150px;height:190px;background:radial-gradient(circle at 50% 80%,rgba(var(--acento-rgb),.18),transparent 70%)}
-.yo .nombre{font:700 28px/1 var(--display);margin:0 0 6px;overflow-wrap:anywhere}
-.chips{display:flex;flex-wrap:wrap;gap:6px 14px;font:500 12px/1.4 var(--mono);color:var(--gris)}
-.chips b{color:var(--tinta);font-weight:600}
-.puntos-big{margin:14px 0 0;font:600 13px/1 var(--mono);color:var(--gris)}
-.puntos-big strong{display:block;font:700 38px/1 var(--display);color:var(--rojo);margin-top:4px}
-.colores{display:flex;gap:6px;margin-top:14px}
-.colores button{width:22px;height:22px;border:2px solid transparent;cursor:pointer;transform:rotate(45deg) scale(.8)}
-.colores button[aria-pressed=true]{border-color:#fff;transform:rotate(45deg) scale(1)}
-.stats{margin-top:20px;display:grid;gap:12px}
-.stat{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center}
+/* pestañas */
+.pestanas{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 20px;padding:4px;border:1px solid var(--borde);background:var(--velo);width:max-content;max-width:100%}
+.pestanas button{min-height:42px;padding:8px 18px;font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gris);background:none;border:0;cursor:pointer}
+.pestanas button[aria-selected=true]{color:#fff;background:rgba(var(--acento-rgb),.25);box-shadow:inset 0 -2px 0 var(--oro)}
+.pestanas .burbuja{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 4px;background:var(--rojo);color:#fff;font-size:10px;border-radius:9px}
+.panel[hidden]{display:none}
+
+/* perfil */
+.perfil{display:grid;grid-template-columns:240px 1fr;gap:26px;align-items:start}
+@media (max-width:700px){.perfil{grid-template-columns:1fr}}
+.retrato{width:240px;height:270px;image-rendering:pixelated;background:radial-gradient(circle at 50% 75%,rgba(255,180,60,.16),transparent 65%);border:1px solid var(--borde)}
+.p-nombre{font:700 38px/1 var(--display);margin:0 0 6px;overflow-wrap:anywhere}
+.p-forma{font:400 12px/1.6 var(--pixel);color:var(--oro);margin:0 0 14px}
+.progreso{height:10px;background:rgba(255,255,255,.07);margin:6px 0 4px;position:relative;overflow:hidden}
+.progreso i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--rojo),var(--oro))}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:18px 0 0}
+.cifras div{padding:10px 12px;background:rgba(0,0,0,.28);border:1px solid var(--borde)}
+.cifras b{display:block;font:700 24px/1 var(--display);color:var(--tinta)}
+.cifras span{font:500 11px/1.3 var(--mono);color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
+.insignias{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ins{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:8px 10px;background:rgba(0,0,0,.25);border:1px solid var(--borde)}
+.ins img{width:36px;height:36px;image-rendering:pixelated}
+.ins b{display:block;font:600 13px/1.2 var(--display)}
+.ins small{font:500 10px/1.3 var(--mono);color:var(--gris)}
+.ins.off{opacity:.5}
+.ins.on{border-color:rgba(255,216,74,.5);box-shadow:inset 0 0 18px rgba(255,216,74,.08)}
+
+/* luchador */
+.stats{display:grid;gap:12px}
+.stat{display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center}
 .stat .n{font:600 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .stat .n small{display:block;color:var(--gris);font-weight:400;letter-spacing:0;text-transform:none;font-size:11px}
 .barra-st{display:flex;gap:3px}
 .barra-st i{flex:1;height:10px;background:rgba(255,255,255,.07);transform:skewX(-18deg)}
-.barra-st i.on{background:var(--rojo);box-shadow:0 0 8px rgba(var(--acento-rgb),.6)}
-.stat .boton{min-height:36px;padding:6px 12px;font-size:11px}
-.nota{font:500 12px/1.5 var(--mono);color:var(--gris);margin:18px 0 0}
+.barra-st i.on{background:var(--oro);box-shadow:0 0 8px rgba(255,216,74,.5)}
+.colores{display:flex;gap:8px;flex-wrap:wrap}
+.colores button{width:26px;height:26px;border:2px solid transparent;cursor:pointer;transform:rotate(45deg) scale(.8)}
+.colores button[aria-pressed=true]{border-color:#fff;transform:rotate(45deg) scale(1)}
+.formas{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.forma{padding:8px;background:rgba(0,0,0,.28);border:1px solid var(--borde);text-align:center}
+.forma canvas{width:100%;aspect-ratio:64/72;image-rendering:pixelated}
+.forma b{display:block;font:400 8px/1.6 var(--pixel);color:var(--oro)}
+.forma small{font:500 10px/1 var(--mono);color:var(--gris)}
+.forma.bloq canvas{filter:brightness(0) opacity(.5)}
+.forma.bloq b{color:var(--gris)}
+.forma.actual{border-color:var(--oro);box-shadow:0 0 18px rgba(255,216,74,.2)}
 
-/* rivales */
-.rivales{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.rival{display:grid;grid-template-columns:14px 1fr auto auto;gap:14px;align-items:center;padding:12px 14px;background:rgba(0,0,0,.28);border:1px solid var(--borde)}
-.rival .gem{width:10px;height:10px;transform:rotate(45deg)}
-.rival .rn{font:600 18px/1.1 var(--display)}
-.rival .rs{font:500 11px/1.4 var(--mono);color:var(--gris)}
-.rival .nv{font:600 12px/1 var(--mono);color:var(--rojo-suave);white-space:nowrap}
-.dific{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;margin-left:8px;vertical-align:middle}
+/* combatir */
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fila{display:grid;grid-template-columns:14px 1fr auto auto;gap:12px;align-items:center;padding:10px 12px;background:rgba(0,0,0,.28);border:1px solid var(--borde)}
+.fila .gem{width:10px;height:10px;transform:rotate(45deg)}
+.fila .rn{font:600 17px/1.1 var(--display)}
+.fila .rs{display:block;font:500 11px/1.4 var(--mono);color:var(--gris)}
+.fila .nv{font:600 12px/1 var(--mono);color:var(--rojo-suave);white-space:nowrap}
+.dific{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 5px;border:1px solid currentColor;margin-left:8px;vertical-align:middle}
+.cuadro{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.cuadro div{padding:12px;border:1px solid var(--borde);background:rgba(0,0,0,.28);text-align:center}
+.cuadro b{display:block;font:400 9px/1.6 var(--pixel);color:var(--oro)}
+.cuadro span{font:600 16px/1.3 var(--display)}
+.cuadro .hecho{border-color:#5fd39a}.cuadro .hecho b{color:#5fd39a}
+.cuadro .ahora{border-color:var(--oro);box-shadow:0 0 16px rgba(255,216,74,.2)}
 
-/* arena de combate */
-#combate[hidden]{display:none}
-#combate{position:fixed;inset:0;z-index:20;background:rgba(5,2,3,.985);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
-.lienzo{position:relative;width:min(100%,calc((100vh - 120px) * 960 / 480));aspect-ratio:960/480}
-.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--borde)}
+/* amigos */
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5a4a50;margin-right:6px}
+.punto.on{background:#5fd39a;box-shadow:0 0 8px #5fd39a}
+.anadir{display:flex;gap:8px;margin:0 0 6px}
+.anadir input{flex:1}
+.msj{min-height:1.4em;font:500 12px/1.4 var(--mono);color:var(--oro);margin:0 0 10px}
+
+/* combate y capas */
+.capa-total[hidden]{display:none}
+.capa-total{position:fixed;inset:0;z-index:20;background:rgba(5,2,3,.985);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.lienzo{position:relative;width:min(100%,calc((100vh - 130px) * 2));aspect-ratio:2/1}
+.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--borde);image-rendering:pixelated}
 .ayuda{font:500 12px/1.6 var(--mono);color:var(--gris);margin:10px 0 0;text-align:center}
 .ayuda kbd{font:600 11px/1 var(--mono);color:var(--tinta);border:1px solid var(--borde);padding:3px 6px;background:var(--velo)}
-.fin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;background:rgba(5,2,3,.62)}
+.fin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;background:rgba(5,2,3,.62);padding:20px}
 .fin[hidden]{display:none}
-.fin .tit{font:700 clamp(40px,8vw,84px)/1 var(--display);letter-spacing:.04em}
-.fin .sub{font:500 14px/1.5 var(--mono);color:var(--gris)}
-.fin .bots{display:flex;gap:10px;justify-content:center}
+.fin .tit{font:400 clamp(26px,5vw,52px)/1.2 var(--pixel);letter-spacing:.04em}
+.fin .sub{font:500 14px/1.5 var(--mono);color:#e8dcd4;max-width:560px}
+.fin .bots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fin .premio{justify-self:center;display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--oro);background:rgba(255,216,74,.08)}
+.fin .premio img{width:48px;height:48px;image-rendering:pixelated}
 .cerrar{position:absolute;top:14px;right:14px}
 .tactil{display:none;gap:8px;margin-top:10px;width:min(100%,640px);justify-content:space-between;user-select:none;-webkit-user-select:none}
 .tactil div{display:flex;gap:8px}
 .tactil button{width:56px;height:56px;font:700 14px/1 var(--mono);color:var(--tinta);background:rgba(var(--acento-rgb),.18);border:1px solid var(--borde);touch-action:none}
 @media (pointer:coarse){.tactil{display:flex}.ayuda{display:none}}
+.espera{text-align:center;max-width:460px}
+.espera .reloj{font:400 18px/1.4 var(--pixel);color:var(--oro);margin:16px 0}
+.espera canvas{width:160px;height:180px;image-rendering:pixelated}
+.cargando{display:inline-block;animation:pulso 1s steps(2) infinite}
+@keyframes pulso{50%{opacity:.2}}
+/* invitación entrante */
+.invitacion{position:fixed;right:20px;bottom:20px;z-index:30;width:min(360px,calc(100vw - 40px));padding:18px;background:linear-gradient(160deg,#3a1a0c,#140806);border:1px solid var(--oro);
+  box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 30px rgba(255,216,74,.15);animation:entra .35s cubic-bezier(.2,.8,.2,1)}
+.invitacion b{font:400 11px/1.6 var(--pixel);color:var(--oro)}
+.invitacion p{margin:8px 0 14px;font-size:15px}
+.invitacion .bots{display:flex;gap:8px}
+@keyframes entra{from{transform:translateY(30px);opacity:0}}
+dialog.verperfil{border:1px solid var(--borde);background:linear-gradient(160deg,var(--tarjeta-a),var(--tarjeta-b));color:var(--tinta);padding:22px;width:min(760px,94vw)}
+dialog.verperfil::backdrop{background:rgba(0,0,0,.7)}
 .fuera{text-align:center;padding:60px 22px}
 .fuera p{color:var(--gris);max-width:460px;margin:0 auto 22px}
 </style>
@@ -99,161 +160,147 @@ h2{font:700 24px/1.1 var(--display);margin:0 0 16px}
 </header>
 
 <main>
-  <p class="eyebrow">CPU · Arena de stickmans</p>
+  <p class="eyebrow">CPU · Arena de luchadores</p>
   <h1>La <span>Arena</span></h1>
-  <p class="intro">Cada flag que resuelves en los retos te da <b>100 pts</b>. Gástalos en mejorar a tu stickman y reta a los de otros jugadores. Por ahora peleas contra su «fantasma»: su stickman con sus stats, controlado por la máquina.</p>
+  <p class="intro">Cada flag que resuelves te da <b>100 pts</b>: con ellos tu luchador sube de forma y mejora sus atributos. Gana el torneo, colecciona insignias y reta a tus amigos cuando estén conectados.</p>
 
   <section id="sin-sesion" class="caja fuera" hidden>
-    <h2>Necesitas iniciar sesión</h2>
-    <p>Tu stickman, tus puntos y tus victorias van ligados a tu cuenta.</p>
+    <h2>Necesitas una cuenta</h2>
+    <p>Tu luchador, tus puntos, tus insignias y tus amigos van ligados a tu cuenta.</p>
     <button class="boton" type="button" id="btn-login">Iniciar sesión</button>
+    <button class="boton sec" type="button" id="btn-crear" hidden>Crear cuenta</button>
   </section>
 
-  <div id="con-sesion" class="rejilla" hidden>
-    <section class="caja" aria-labelledby="t-yo">
-      <h2 id="t-yo">Tu stickman</h2>
-      <div class="yo">
-        <canvas id="vista" width="300" height="380" aria-hidden="true"></canvas>
+  <div id="con-sesion" hidden>
+    <nav class="pestanas" role="tablist" aria-label="Arena">
+      <button role="tab" data-p="perfil" aria-selected="true">Perfil</button>
+      <button role="tab" data-p="luchador" aria-selected="false">Luchador</button>
+      <button role="tab" data-p="combatir" aria-selected="false">Combatir</button>
+      <button role="tab" data-p="amigos" aria-selected="false">Amigos<span class="burbuja" id="burbuja" hidden></span></button>
+    </nav>
+
+    <!-- PERFIL -->
+    <section class="panel caja" id="p-perfil">
+      <div class="perfil">
+        <canvas class="retrato" id="retrato" width="240" height="270" aria-hidden="true"></canvas>
         <div>
-          <p class="nombre" id="yo-nombre"></p>
-          <div class="chips"><span>Nivel <b id="yo-nivel"></b></span><span>Flags <b id="yo-flags"></b></span><span>V/D <b id="yo-vd"></b></span></div>
-          <p class="puntos-big">Puntos para gastar<strong id="yo-pts"></strong></p>
-          <div class="colores" id="colores" aria-label="Color del stickman"></div>
+          <p class="p-nombre" id="pf-nombre"></p>
+          <p class="p-forma" id="pf-forma"></p>
+          <div class="progreso"><i id="pf-prog"></i></div>
+          <p class="nota" id="pf-sig" style="margin:0"></p>
+          <div class="cifras" id="pf-cifras"></div>
         </div>
       </div>
-      <div class="stats" id="stats"></div>
-      <p class="nota">Cada mejora cuesta más que la anterior (máx. 10 por atributo). Los puntos se guardan en este navegador hasta que la Arena pase a Supabase.</p>
+      <div id="pf-insignias"></div>
     </section>
 
-    <section class="caja" aria-labelledby="t-riv">
-      <h2 id="t-riv">Rivales</h2>
-      <ul class="rivales" id="rivales"><li class="nota">Cargando jugadores…</li></ul>
+    <!-- LUCHADOR -->
+    <section class="panel" id="p-luchador" hidden>
+      <div class="rejilla">
+        <div class="caja">
+          <h2>Atributos</h2>
+          <p class="nota" style="margin:0 0 16px">Puntos para gastar: <b id="lu-pts" style="color:var(--oro);font-size:18px"></b></p>
+          <div class="stats" id="stats"></div>
+          <h3>Color del gi</h3>
+          <div class="colores" id="colores"></div>
+          <p class="nota">Cada mejora cuesta más que la anterior (máx. 10 por atributo). La forma no se gasta: depende de los puntos totales que has ganado con flags.</p>
+        </div>
+        <div class="caja">
+          <h2>Etapas</h2>
+          <div class="formas" id="formas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMBATIR -->
+    <section class="panel" id="p-combatir" hidden>
+      <div class="rejilla">
+        <div class="caja">
+          <h2>Torneo de la Arena</h2>
+          <p class="nota" style="margin:0">Tres combates seguidos contra luchadores novatos. Si ganas los tres te llevas la insignia de <b>Campeón del torneo</b>. Si pierdes uno, quedas eliminado.</p>
+          <div class="cuadro" id="cuadro"></div>
+          <button class="boton" type="button" id="btn-torneo">Entrar al torneo</button>
+        </div>
+        <div class="caja">
+          <h2>Combates de práctica</h2>
+          <ul class="lista" id="practica"></ul>
+          <h3 id="t-fantasmas" hidden>Fantasmas de otros jugadores</h3>
+          <ul class="lista" id="fantasmas"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- AMIGOS -->
+    <section class="panel" id="p-amigos" hidden>
+      <div class="caja" id="amigos-off" hidden>
+        <h2>Juego online pendiente</h2>
+        <p class="nota" style="margin:0">Para tener amigos, ver quién está conectado y pelear en directo, la Arena necesita Supabase (configúralo en <code>js/config.js</code>). Mientras tanto puedes jugar el torneo y los combates de práctica.</p>
+      </div>
+      <div class="rejilla" id="amigos-on" hidden>
+        <div class="caja">
+          <h2>Tus amigos</h2>
+          <form class="anadir" id="f-anadir"><input class="campo" name="u" placeholder="Nombre de usuario" autocomplete="off" spellcheck="false" autocapitalize="none"><button class="boton" type="submit">Añadir</button></form>
+          <p class="msj" id="amigos-msj" role="status"></p>
+          <ul class="lista" id="amigos"></ul>
+        </div>
+        <div class="caja">
+          <h2>Solicitudes</h2>
+          <ul class="lista" id="solicitudes"></ul>
+          <h3>Conectados ahora</h3>
+          <ul class="lista" id="conectados"></ul>
+        </div>
+      </div>
     </section>
   </div>
 </main>
 
-<section id="combate" hidden aria-label="Combate">
+<!-- combate -->
+<section id="combate" class="capa-total" hidden aria-label="Combate">
   <button class="boton sec cerrar" type="button" id="btn-salir">Abandonar</button>
   <div class="lienzo">
     <canvas id="arena" width="960" height="480"></canvas>
     <div class="fin" id="fin" hidden>
       <div class="tit" id="fin-tit"></div>
       <div class="sub" id="fin-sub"></div>
-      <div class="bots"><button class="boton" type="button" id="btn-revancha">Revancha</button><button class="boton sec" type="button" id="btn-volver">Volver</button></div>
+      <div class="premio" id="fin-premio" hidden><img alt=""><div><b style="font:400 10px/1.6 var(--pixel);color:var(--oro)">Insignia nueva</b><br><span id="fin-premio-n"></span></div></div>
+      <div class="bots"><button class="boton" type="button" id="btn-sigue">Revancha</button><button class="boton sec" type="button" id="btn-volver">Volver</button></div>
     </div>
   </div>
-  <p class="ayuda"><kbd>A</kbd><kbd>D</kbd> moverse · <kbd>W</kbd> saltar · <kbd>J</kbd> puñetazo · <kbd>K</kbd> patada · <kbd>L</kbd> bloquear (mantén) · <kbd>U</kbd> golpe especial (barra llena) · <kbd>Esc</kbd> salir</p>
+  <p class="ayuda"><kbd>A</kbd><kbd>D</kbd> moverse · <kbd>W</kbd> saltar · <kbd>J</kbd> puñetazo · <kbd>K</kbd> patada · <kbd>L</kbd> bloquear (mantén) · <kbd>U</kbd> ráfaga de energía (barra azul llena) · <kbd>Esc</kbd> salir</p>
   <div class="tactil" id="tactil">
     <div><button data-k="izq">◀</button><button data-k="der">▶</button><button data-k="salto">▲</button></div>
     <div><button data-k="bloq">B</button><button data-k="puno">P</button><button data-k="patada">K</button><button data-k="esp">★</button></div>
   </div>
 </section>
 
+<!-- esperando a un amigo -->
+<section id="espera" class="capa-total" hidden aria-live="polite">
+  <div class="espera">
+    <canvas id="espera-retrato" width="160" height="180" aria-hidden="true"></canvas>
+    <h2 id="espera-tit"></h2>
+    <p class="nota" id="espera-txt"></p>
+    <p class="reloj"><span class="cargando">▮</span> <span id="espera-reloj">0:00</span></p>
+    <button class="boton sec" type="button" id="btn-cancelar">Cancelar invitación</button>
+  </div>
+</section>
+
+<dialog class="verperfil" id="verperfil">
+  <div class="perfil">
+    <canvas class="retrato" id="vp-retrato" width="240" height="270" aria-hidden="true"></canvas>
+    <div><p class="p-nombre" id="vp-nombre"></p><p class="p-forma" id="vp-forma"></p><div class="cifras" id="vp-cifras"></div></div>
+  </div>
+  <div id="vp-insignias"></div>
+  <p style="text-align:right;margin:16px 0 0"><button class="boton sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></p>
+</dialog>
+
+<script src="../js/config.js"></script>
 <script src="../js/datos.js"></script>
 <script src="../js/sesion.js"></script>
-<script src="stickman.js"></script>
-<script>
-(() => {
-  const $ = s => document.querySelector(s);
-  const NOMBRES = { fuerza: ['Fuerza', 'más daño por golpe'], vida: ['Vida', 'más puntos de vida'], velocidad: ['Velocidad', 'te mueves y golpeas antes'], defensa: ['Defensa', 'recibes menos daño'] };
-  const COLORES = ['#ff2e43', '#ff8a3d', '#ffd23d', '#22e07a', '#2fd6ff', '#2f8cff', '#b07cff', '#f5eaeb'];
-
-  /* ---------- panel ---------- */
-  function colorDe(p, s) { return (p && p.color) || (s && s.color) || '#ff2e43'; }
-
-  function pintar() {
-    const s = Datos.sesion();
-    $('#sin-sesion').hidden = !!s; $('#con-sesion').hidden = !s;
-    if (!s) return;
-    const p = Datos.progreso(), libres = Datos.disponibles(p);
-    $('#yo-nombre').textContent = s.usuario;
-    $('#yo-nivel').textContent = Datos.nivel(p.stats);
-    $('#yo-flags').textContent = p.flags.length;
-    $('#yo-vd').textContent = p.victorias + '/' + p.derrotas;
-    $('#yo-pts').textContent = libres;
-    const col = colorDe(p, s);
-    $('#colores').innerHTML = COLORES.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c === col}"></button>`).join('');
-    $('#stats').innerHTML = Datos.STATS.map(k => {
-      const v = p.stats[k], c = Datos.coste(v), max = v >= Datos.MAX_STAT;
-      return `<div class="stat"><span class="n">${NOMBRES[k][0]}<small>${NOMBRES[k][1]}</small></span>
-        <span class="barra-st">${Array.from({ length: Datos.MAX_STAT }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span>
-        <button class="boton" type="button" data-m="${k}" ${max || libres < c ? 'disabled' : ''}>${max ? 'Máx.' : '+1 · ' + c + ' pts'}</button></div>`;
-    }).join('');
-    vista.color = col;
-  }
-  $('#stats').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && Datos.mejorar(b.dataset.m)) { vista.flash = 1; } });
-  $('#colores').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const p = Datos.progreso(); p.color = b.dataset.c; Datos.guardar(p); });
-  $('#btn-login').onclick = () => Sesion.abrir();
-
-  async function pintarRivales() {
-    const ul = $('#rivales');
-    if (!Datos.sesion()) return;
-    try {
-      const yo = Datos.nivel(Datos.progreso().stats), rs = await Datos.rivales();
-      ul.innerHTML = '';
-      rs.sort((a, b) => a.nivel - b.nivel).forEach(r => {
-        const d = r.nivel - yo, [tx, cc] = d <= -3 ? ['Fácil', '#5fd39a'] : d <= 2 ? ['Igualado', '#ffd23d'] : d <= 8 ? ['Difícil', '#ff8a3d'] : ['Brutal', '#ff2e43'];
-        const li = document.createElement('li'); li.className = 'rival';
-        li.innerHTML = `<span class="gem" style="background:${r.color}"></span>
-          <span><span class="rn"></span><span class="dific" style="color:${cc}">${tx}</span>
-          <span class="rs" style="display:block">FUE ${r.stats.fuerza} · VID ${r.stats.vida} · VEL ${r.stats.velocidad} · DEF ${r.stats.defensa}</span></span>
-          <span class="nv">NV ${r.nivel}</span><button class="boton" type="button">Pelear</button>`;
-        li.querySelector('.rn').textContent = r.usuario;
-        li.querySelector('button').onclick = () => empezar(r);
-        ul.appendChild(li);
-      });
-      if (!rs.length) ul.innerHTML = '<li class="nota">Todavía no hay más jugadores.</li>';
-    } catch (e) { ul.innerHTML = '<li class="nota">No se pudo cargar la lista de jugadores.</li>'; }
-  }
-
-  /* ---------- vista previa animada ---------- */
-  const vista = { color: '#ff2e43', flash: 0 };
-  const cv = $('#vista'), vc = cv.getContext('2d');
-  const muñeco = Stick.nuevo({ x: 150, color: vista.color, facing: 1 });
-  let tv = performance.now();
-  function animVista(now) {
-    const dt = Math.min(.05, (now - tv) / 1000); tv = now;
-    if (!$('#con-sesion').hidden && $('#combate').hidden) {
-      vc.clearRect(0, 0, 300, 380);
-      muñeco.color = vista.color; muñeco.y = 330;
-      if (vista.flash > 0) { vista.flash -= dt * 1.5; muñeco.estado = 'esp'; muñeco.t = .32; } else if (muñeco.estado === 'esp') muñeco.estado = 'quieto';
-      Stick.animar(muñeco, dt, now / 1000);
-      vc.save(); vc.translate(150, 350); vc.scale(2.1, 2.1); vc.translate(-150, -330);
-      Stick.dibujar(vc, muñeco, now / 1000);
-      vc.restore();
-    }
-    requestAnimationFrame(animVista);
-  }
-  requestAnimationFrame(animVista);
-
-  /* ---------- combate ---------- */
-  let combate = null, rivalActual = null;
-  function empezar(r) {
-    rivalActual = r;
-    const s = Datos.sesion(), p = Datos.progreso();
-    $('#combate').hidden = false; $('#fin').hidden = true;
-    document.body.style.overflow = 'hidden';
-    combate && combate.parar();
-    combate = Stick.combate($('#arena'), {
-      jugador: { nombre: s.usuario, color: colorDe(p, s), stats: p.stats },
-      rival: { nombre: r.usuario, color: r.color, stats: r.stats },
-      alTerminar(gana, txt) {
-        Datos.resultado(gana);
-        $('#fin-tit').textContent = gana ? 'VICTORIA' : 'DERROTA';
-        $('#fin-tit').style.color = gana ? '#5fd39a' : 'var(--rojo)';
-        $('#fin-sub').textContent = txt;
-        $('#fin').hidden = false; $('#btn-revancha').focus();
-      },
-    });
-  }
-  function salir() { combate && combate.parar(); combate = null; $('#combate').hidden = true; document.body.style.overflow = ''; }
-  $('#btn-salir').onclick = salir; $('#btn-volver').onclick = salir;
-  $('#btn-revancha').onclick = () => empezar(rivalActual);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#combate').hidden) salir(); });
-
-  Datos.alCambiar(() => { pintar(); pintarRivales(); });
-  pintar(); pintarRivales();
-})();
-</script>
+<script src="../js/insignias.js"></script>
+<script src="motor.js"></script>
+<script src="luchador.js"></script>
+<script src="escenario.js"></script>
+<script src="online.js"></script>
+<script src="arena.js"></script>
 </body>
 </html>

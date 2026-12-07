@@ -17,6 +17,9 @@ dialog.login{border:1px solid var(--borde);background:linear-gradient(160deg,var
 dialog.login::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
 dialog.login form{padding:28px 26px 24px;display:grid;gap:14px}
 dialog.login h2{margin:0;font:700 26px/1.1 var(--display)}
+dialog.login .l-pest{display:flex;gap:4px;margin:-6px 0 4px}
+dialog.login .l-pest button{flex:1;padding:10px;border:1px solid var(--borde);background:none;color:var(--gris)}
+dialog.login .l-pest button[aria-selected=true]{color:#fff;background:rgba(var(--acento-rgb),.22);border-color:var(--rojo)}
 dialog.login p{margin:0;color:var(--gris);font-size:14px}
 dialog.login label{display:grid;gap:6px;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--rojo-suave)}
 dialog.login input{font:500 15px/1 var(--mono);color:var(--tinta);background:var(--pre);border:1px solid var(--borde);padding:12px}
@@ -36,21 +39,37 @@ dialog.login .l-err{min-height:1.4em;color:#ffb35a;font:500 13px/1.4 var(--mono)
   const dlg = document.createElement('dialog');
   dlg.className = 'login';
   dlg.innerHTML = `<form method="dialog" novalidate>
+    <div class="l-pest" role="tablist"><button type="button" role="tab" data-m="entrar" aria-selected="true">Entrar</button><button type="button" role="tab" data-m="crear" aria-selected="false">Crear cuenta</button></div>
     <h2>Iniciar sesión</h2>
-    <p>Entra para ganar puntos con cada flag y mejorar tu stickman en la Arena.</p>
-    <label>Usuario<input name="u" autocomplete="username" spellcheck="false" required></label>
+    <p class="l-txt">Entra para ganar puntos con cada flag y subir de forma a tu luchador en la Arena.</p>
+    <label>Usuario<input name="u" autocomplete="username" spellcheck="false" autocapitalize="none" required></label>
     <label>Contraseña<input name="p" type="password" autocomplete="current-password" required></label>
     <div class="l-err" role="alert"></div>
     <div class="l-botones"><button type="button" value="x">Cancelar</button><button type="submit">Entrar</button></div>
   </form>`;
   document.body.appendChild(dlg);
   const fm = dlg.querySelector('form'), err = dlg.querySelector('.l-err');
+  let modo = 'entrar';
+  function ponerModo(m) {
+    modo = m;
+    dlg.querySelectorAll('.l-pest button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m));
+    dlg.querySelector('h2').textContent = m === 'crear' ? 'Crear cuenta' : 'Iniciar sesión';
+    dlg.querySelector('.l-txt').textContent = m === 'crear'
+      ? 'Elige un nombre de usuario (3-20 caracteres: minúsculas, números, _ o -) y una contraseña de al menos 6.'
+      : 'Entra para ganar puntos con cada flag y subir de forma a tu luchador en la Arena.';
+    fm.querySelector('button[type=submit]').textContent = m === 'crear' ? 'Crear cuenta' : 'Entrar';
+    fm.p.autocomplete = m === 'crear' ? 'new-password' : 'current-password';
+    err.textContent = '';
+  }
+  dlg.querySelectorAll('.l-pest button').forEach(b => b.onclick = () => ponerModo(b.dataset.m));
   dlg.querySelector('button[value=x]').onclick = () => dlg.close();
   fm.addEventListener('submit', async e => {
     e.preventDefault();
-    err.textContent = 'Comprobando…';
-    try { await Datos.iniciarSesion(fm.u.value, fm.p.value); fm.reset(); err.textContent = ''; dlg.close(); }
-    catch (x) { err.textContent = x.message; fm.p.select(); }
+    err.textContent = modo === 'crear' ? 'Creando cuenta…' : 'Comprobando…';
+    try {
+      if (modo === 'crear') await Datos.registrarse(fm.u.value, fm.p.value); else await Datos.iniciarSesion(fm.u.value, fm.p.value);
+      fm.reset(); err.textContent = ''; dlg.close();
+    } catch (x) { err.textContent = x.message; fm.p.select(); }
   });
 
   const zona = document.createElement('div');
@@ -62,13 +81,13 @@ dialog.login .l-err{min-height:1.4em;color:#ffb35a;font:500 13px/1.4 var(--mono)
     zona.textContent = '';
     if (!s) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Iniciar sesión';
-      b.onclick = () => { err.textContent = ''; dlg.showModal(); fm.u.focus(); };
+      b.onclick = () => Sesion.abrir();
       zona.append(b);
       return;
     }
-    const p = Datos.progreso();
+    const p = Datos.perfil();
     const q = document.createElement('span'); q.className = 's-quien';
-    q.innerHTML = `<b></b> · nv <i>${Datos.nivel(p.stats)}</i> · <i>${Datos.disponibles(p)}</i> pts`;
+    q.innerHTML = `<b></b> · nv <i>${Datos.nivel(p)}</i> · <i>${Datos.disponibles(p)}</i> pts`;
     q.querySelector('b').textContent = s.usuario;
     zona.append(q);
     if (ARENA) { const a = document.createElement('a'); a.className = 's-arena'; a.href = ARENA; a.textContent = '⚔ Arena'; zona.append(a); }
@@ -79,7 +98,7 @@ dialog.login .l-err{min-height:1.4em;color:#ffb35a;font:500 13px/1.4 var(--mono)
 
   let tt;
   window.Sesion = {
-    abrir() { err.textContent = ''; dlg.showModal(); fm.u.focus(); },
+    abrir(m) { ponerModo(m || 'entrar'); dlg.showModal(); fm.u.focus(); },
     aviso(txt) {
       let t = document.querySelector('.toast-pts');
       if (!t) { t = document.createElement('div'); t.className = 'toast-pts'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

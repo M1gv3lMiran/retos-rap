@@ -1630,6 +1630,7 @@ captura_rf_dron.wav          Los mismos datos (I=izq, Q=der) + cabecera WAV.</co
   </div>
 </div>
 
+<script src="js/config.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/sesion.js" data-arena="juego/"></script>
 <script>
@@ -2128,9 +2129,9 @@ function carrusel(ap) {
       // Arena: cada flag nueva da puntos al stickman del jugador
       if (window.Datos) {
         const id = inp.id.replace(/^f-/, '');
-        if (!Datos.sesion()) Sesion.aviso('Flag correcta. Inicia sesión para ganar ' + Datos.PUNTOS_POR_FLAG + ' pts para tu stickman.');
-        else if (Datos.sumarFlag(id)) Sesion.aviso('+' + Datos.PUNTOS_POR_FLAG + ' pts para tu stickman · gástalos en la Arena');
-        else Sesion.aviso('Esta flag ya te dio puntos.');
+        if (!Datos.sesion()) Sesion.aviso('Flag correcta. Inicia sesión para ganar ' + Datos.PUNTOS_POR_FLAG + ' pts para tu luchador.');
+        else Datos.reclamarFlag(id, v).then(n => Sesion.aviso(n ? '+' + n + ' pts para tu luchador · mira tu perfil en la Arena' : 'Esta flag ya te dio puntos.'))
+          .catch(x => Sesion.aviso('No se pudieron sumar los puntos: ' + x.message));
       }
       if (f.dataset.base) {
         guardar(v); marcarDesbloqueo();
