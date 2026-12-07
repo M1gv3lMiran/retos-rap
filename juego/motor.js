@@ -174,9 +174,9 @@ const Motor = (() => {
       chispazo(px, py, dir, color, bloquea ? 6 : especial ? 34 : 16, bloquea);
       numeros.push({ x: de.x, y: de.y - 150, txt: bloquea ? 'BLOQUEO' : String(Math.round(d)), vida: .9, c: bloquea ? '#ffffff' : '#ffd23d' });
       temblor = Math.max(temblor, bloquea ? 3 : especial ? 16 : 7);
-      if (!bloquea) de.flash = .09;
+      if (!bloquea) de.flash = .09; else de.choque = .2;
       parada = Math.max(parada, bloquea ? .03 : especial ? .14 : .07);
-      if (de.hp <= 0) { de.estado = 'ko'; de.vy = -420; de.enSuelo = false; de.vx = dir * 380; lento = .25; }
+      if (de.hp <= 0) { de.estado = 'ko'; de.t = 0; de.vy = -420; de.enSuelo = false; de.vx = dir * 380; lento = .25; }
       else if (!bloquea) { de.estado = 'dano'; de.t = 0; de.aturde = especial ? .55 : .26; if (especial) { de.vy = -360; de.enSuelo = false; } }
       return d;
     }
@@ -255,7 +255,7 @@ const Motor = (() => {
           const dir = A.x >= B.x ? 1 : -1;
           recibir(A, d.b, d.e, dir, !!d.s, A.x - dir * 10, A.y - 70, B.color);
           if (A.hp <= 0) { red.enviar('ko', {}); acabar(false, 'K.O.'); }
-        } else if (tipo === 'ko') { if (B.hp > 0) B.hp = 0; B.estado = 'ko'; acabar(true, 'K.O.'); }
+        } else if (tipo === 'ko') { if (B.hp > 0) B.hp = 0; if (B.estado !== 'ko') B.t = 0; B.estado = 'ko'; acabar(true, 'K.O.'); }
         else if (tipo === 'salir') { acabar(true, 'ABANDONO'); }
       },
     };
@@ -336,7 +336,7 @@ const Motor = (() => {
       let dt = real * lento;
       if (parada > 0) { parada -= real; dt = 0; }
       reloj += dt; construir += real;
-      for (const f of [A, B]) f.flash = Math.max(0, (f.flash || 0) - real);
+      for (const f of [A, B]) { f.flash = Math.max(0, (f.flash || 0) - real); f.choque = Math.max(0, (f.choque || 0) - real); }
 
       if (inicio > 0) inicio -= real;
       else if (!fin) {
@@ -350,7 +350,7 @@ const Motor = (() => {
       mover_rafagas(dt);
       if (!red) {
         const sep = B.x - A.x;
-        if (Math.abs(sep) < 34 && Math.abs(A.y - B.y) < 60 && A.estado !== 'ko' && B.estado !== 'ko') { const m = (34 - Math.abs(sep)) / 2 * Math.sign(sep || 1); A.x -= m; B.x += m; }
+        if (Math.abs(sep) < 46 && Math.abs(A.y - B.y) < 60 && A.estado !== 'ko' && B.estado !== 'ko') { const m = (46 - Math.abs(sep)) / 2 * Math.sign(sep || 1); A.x -= m; B.x += m; }
       } else if (Math.abs(B.x - A.x) < 34 && Math.abs(A.y - B.y) < 60) A.x = B.x - 34 * Math.sign(B.x - A.x || 1);
       for (const f of [A, B]) { Stick.animar(f, dt, reloj); f.mostrado = Math.max(f.hp, f.mostrado - dt * 40); }
 

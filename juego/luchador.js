@@ -219,6 +219,7 @@ const Luchador = (() => {
   /* ---------- el luchador ---------- */
   function dibujar(g, f, Jg, reloj) {
     const F = FORMAS[f.forma || 0];
+    if (typeof Sprites !== 'undefined') { Sprites.dibujar(g, f, reloj, F, ESC); return Jg; }   // samurái pixel art
     const giro = -(f.facing) * (f.pose.rot || 0), cs = Math.cos(giro), sn = Math.sin(giro), ox = f.x * ESC, oy = f.y * ESC;
     const J = {};
     for (const k in Jg) { const x = (Jg[k][0] * ESC - ox) * TALLA, y = (Jg[k][1] * ESC - oy) * TALLA; J[k] = [ox + x * cs - y * sn, oy + x * sn + y * cs]; }
@@ -460,7 +461,7 @@ const Luchador = (() => {
     const lo = retrato.lo || (retrato.lo = Object.assign(document.createElement('canvas'), { width: 384, height: 432 }));
     const g = lo.getContext('2d'); g.clearRect(0, 0, 384, 432);
     const f = datos.muneco;
-    f.x = 96; f.y = 212; f.yBase = 212; f.forma = datos.forma; f.color = datos.color; f.facing = 1; f.vx = 0;
+    f.x = 96; f.y = 212; f.yBase = 212; f.px = 5; f.forma = datos.forma; f.color = datos.color; f.facing = 1; f.vx = 0;
     if (f.semilla === undefined) f.semilla = Math.random() * 3;
     Stick.animar(f, datos.dt || .016, reloj);
     dibujar(g, f, Stick.articulaciones(f), reloj);
