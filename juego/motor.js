@@ -87,7 +87,7 @@ const Motor = (() => {
   function combate(canvas, o) {
     const ctx = canvas.getContext('2d');
     const lo = Object.assign(document.createElement('canvas'), { width: 320, height: 160 }), g = lo.getContext('2d');
-    const lo2 = Object.assign(document.createElement('canvas'), { width: 720, height: 360 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
+    const lo2 = Object.assign(document.createElement('canvas'), { width: 960, height: 480 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
     const red = o.modo === 'red' ? o.red : null;
     const esc = Escenario.crear(o.ambiente || Escenario.claves[(Math.random() * 3) | 0], o.semilla || (Math.random() * 1e9) | 0);
 
@@ -263,7 +263,7 @@ const Motor = (() => {
     /* --- dibujo --- */
     function pintarLo(dt) {
       esc.dibujar(g, construir, reloj);
-      g2.clearRect(0, 0, 720, 360);
+      g2.clearRect(0, 0, 960, 480);
       if (construir < esc.DUR - .3) return;
       const orden = GOLPES[B.estado] ? [A, B] : [B, A];
       for (const f of orden) { f.yBase = SUELO; Luchador.dibujar(g2, f, Stick.articulaciones(f), reloj); }
