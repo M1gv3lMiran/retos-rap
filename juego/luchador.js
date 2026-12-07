@@ -10,7 +10,7 @@
 const Luchador = (() => {
   const ESC = 1 / 2;
   const CONTORNO = '#140a10';
-  const PIEL = ['#a8643f', '#e5a273', '#ffd3a8'], PIEL_ATRAS = ['#7e4630', '#bd7f57', '#dc9a6c'];
+  const PIEL = ['#c07a56', '#efbd92', '#ffe0c0'], PIEL_ATRAS = ['#94583f', '#cc966f', '#e5b089'];
   const BOTA = ['#15111b', '#2e2639', '#4f4462'], CINTO = ['#0c0a10', '#211a29', '#3d3349'];
   const METAL = ['#5a6374', '#9aa4b6', '#dfe5ee', '#ffffff'], ORO = ['#9a6a1c', '#e0aa30', '#ffe27a'], MADERA = ['#5a361b', '#8d5f33', '#c08d55'];
   const LUZ = [-.45, -.89];               // la luz viene de arriba a la izquierda
@@ -57,8 +57,10 @@ const Luchador = (() => {
     }
   }
   const OFF = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const contorno = (g, pts) => { for (const [dx, dy] of OFF) relleno(g, pts.map(p => [p[0] + dx, p[1] + dy]), CONTORNO); };
-  const pieza = (g, pts, col) => { contorno(g, pts); relleno(g, pts, col); };
+  const contorno = (g, pts, col = CONTORNO) => { for (const [dx, dy] of OFF) relleno(g, pts.map(p => [p[0] + dx, p[1] + dy]), col); };
+  // perfil «selectivo»: cada pieza se contornea con una versión oscura de su propio color
+  const bordeDe = col => oscurecer(col, .42);
+  const pieza = (g, pts, col) => { contorno(g, pts, bordeDe(col)); relleno(g, pts, col); };
   function trazo(g, a, b, w, col) {
     const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2));
     g.fillStyle = C(col);
@@ -86,7 +88,7 @@ const Luchador = (() => {
     };
     const w0 = perfil[0], w1 = perfil[m - 1], r = o.redondo ?? .3, borde = banda(-1, 1, 0, 1);
     const pts = [[a[0] - d[0] * w0 * r, a[1] - d[1] * w0 * r], ...borde.slice(0, 7), [b[0] + d[0] * w1 * r, b[1] + d[1] * w1 * r], ...borde.slice(7)];
-    if (!o.sinBorde) contorno(g, pts);
+    if (!o.sinBorde) contorno(g, pts, bordeDe(cols[0]));
     relleno(g, pts, cols[1]);
     const s = n[0] * LUZ[0] + n[1] * LUZ[1] > 0 ? 1 : -1;
     relleno(g, banda(-s * .2, -s, 0, 1), cols[0]);
@@ -239,8 +241,8 @@ const Luchador = (() => {
     const T = (t, k) => [J.cadera[0] + U[0] * t + FW[0] * k, J.cadera[1] + U[1] * t + FW[1] * k];
     // marco de la cabeza: ARR hacia arriba, AD hacia donde mira (y positiva = arriba)
     const ARR = norm([J.cabeza[0] - J.cuello[0], J.cabeza[1] - J.cuello[1]]), AD = [-ARR[1] * dir, ARR[0] * dir];
-    const cab = [J.cabeza[0] + ARR[0] * .5, J.cabeza[1] + ARR[1] * .5];
-    const H = (lx, ly) => [cab[0] + AD[0] * lx + ARR[0] * ly, cab[1] + AD[1] * lx + ARR[1] * ly];
+    const HS = 1.32, cab = [J.cabeza[0] + ARR[0] * 3, J.cabeza[1] + ARR[1] * 3];
+    const H = (lx, ly) => [cab[0] + (AD[0] * lx + ARR[0] * ly) * HS, cab[1] + (AD[1] * lx + ARR[1] * ly) * HS];
     const homF = T(.86, -.5), homB = T(.88, -2);
 
     // capa, detrás de todo
@@ -267,27 +269,27 @@ const Luchador = (() => {
     const pierna = (cad, rod, pie, atras) => {
       const ropa = atras ? GI_ATRAS : GI, bota = atras ? [BOTA[0], BOTA[0], BOTA[1]] : BOTA;
       const sd = norm([pie[0] - rod[0], pie[1] - rod[1]]), fd = [sd[1] * dir, -sd[0] * dir];
-      const tob = mitad(rod, pie, .62);
+      const tob = mitad(rod, pie, .8);
       const o = [pie[0] - sd[0], pie[1] - sd[1]], L = (a, b) => [o[0] + sd[0] * a + fd[0] * b, o[1] + sd[1] * a + fd[1] * b];
-      const zapato = [L(-5, -2.6), L(-5, 2.6), L(-2, 3.2), L(-1.2, 6), L(.4, 7), L(1, 6.4), L(1.2, -3), L(-.5, -3.2)];
-      miembro(g, mitad(rod, pie, .5), o, [5, 5.2, 5], bota, { redondo: 0 });
+      const zapato = [L(-5, -2.6), L(-5, 2.6), L(-2, 3.2), L(-1.2, 5), L(.4, 5.8), L(1, 5.4), L(1.2, -3), L(-.5, -3.2)];
+      miembro(g, mitad(rod, pie, .7), o, [4.4, 4.6, 4.4], bota, { redondo: 0 });
       pieza(g, zapato, bota[1]);
-      relleno(g, [L(.2, -3), L(1.2, -3), L(1, 6.4), L(.2, 6.6)], bota[0]);
-      trazo(g, L(-1.6, 3.5), L(-1, 5.6), 1, bota[2]);
-      miembro(g, cad, rod, [8.5, 9, 8, 6.8], ropa);
-      const pe = miembro(g, rod, tob, [6.8, 7.4, 7.2, 5.6], ropa, { redondo: .15 });
+      relleno(g, [L(.2, -3), L(1.2, -3), L(1, 5.4), L(.2, 5.6)], bota[0]);
+      trazo(g, L(-1.6, 3), L(-1, 4.6), 1, bota[2]);
+      miembro(g, cad, rod, [7.6, 8, 7.4, 7], ropa);
+      const pe = miembro(g, rod, tob, [7, 7.8, 8.8, 9.6], ropa, { redondo: 0 });
+      trazo(g, pe.P(.15, .1), pe.P(1, .25), 1, ropa[0]);
       trazo(g, pe.P(.55, -.6), pe.P(.85, .2), 1, ropa[0]);                         // pliegues
       trazo(g, mitad(cad, rod, .55), mitad(rod, tob, .15), 1, ropa[0]);
-      miembro(g, mitad(rod, pie, .58), mitad(rod, pie, .7), [5.6, 5.6], ACENTO, { redondo: 0 });   // venda de la pernera
     };
 
     /* brazos: manga corta, bíceps, antebrazo con muñequera y puño */
     const brazo = (hom, codo, mano, atras, conArma) => {
       const piel = atras ? PIEL_ATRAS : PIEL, ropa = atras ? GI_ATRAS : GI, munq = atras ? [ACENTO[0], ACENTO[0], ACENTO[1]] : ACENTO;
-      const ar = miembro(g, hom, codo, [6.2, 6.4, 5.4, 4.4], piel);
+      const ar = miembro(g, hom, codo, [5.2, 5.4, 4.6, 4], piel);
       if (!atras) px(g, ar.P(.45, ar.s * .35), piel[2]);
       miembro(g, mitad(hom, codo, -.15), mitad(hom, codo, .42), [8, 7.6, 6.6], ropa, { redondo: .2 });
-      const an = miembro(g, codo, mano, [5, 5, 4.2, 3.6], piel);
+      const an = miembro(g, codo, mano, [4.4, 4.4, 3.8, 3.4], piel);
       miembro(g, mitad(codo, mano, .62), mitad(codo, mano, .98), [4.6, 4.4], munq, { redondo: .05 });
       const d = an.d, n = an.n;
       let punta = mano;
@@ -343,28 +345,30 @@ const Luchador = (() => {
     }
 
     /* cabeza: cráneo, frente, nariz, mandíbula marcada */
-    pieza(g, [H(-4.8, 1.5), H(-3.6, 5), H(0, 6.6), H(3.4, 5.2), H(4.6, 2.6), H(4.9, 1.2), H(6.1, -.6), H(5, -1.4), H(5.2, -2.6), H(4.6, -4.4), H(3, -6.2), H(.6, -6), H(-1.8, -4.4), H(-3.8, -2)], PIEL[1]);
-    relleno(g, [H(-1.8, -4.4), H(.6, -6), H(3, -6.2), H(2.2, -4.8), H(.4, -3.6), H(-1, -2)], PIEL[0]);     // sombra bajo la mandíbula
-    relleno(g, [H(1, -1.2), H(3.6, -.8), H(3.4, -2.2), H(1.4, -2.6)], PIEL[0]);                         // pómulo
-    trazo(g, H(4.4, 1.6), H(5.4, -.2), 1, PIEL[2]);                                                    // brillo de la nariz
+    pieza(g, [H(-5, 1.5), H(-4, 5), H(0, 6.8), H(3.6, 5.6), H(5, 2.8), H(5.2, .8), H(5.7, -.6), H(5.1, -1.6), H(5, -3), H(4, -4.8), H(2.2, -5.8), H(.2, -5.4), H(-2, -4), H(-4, -1.6)], PIEL[1]);
+    relleno(g, [H(-2, -4), H(.2, -5.4), H(2.2, -5.8), H(1.8, -4.6), H(.2, -3.6), H(-1, -2)], PIEL[0]);     // sombra bajo la mandíbula
+    px(g, H(3.4, -1.6), '#f29a8a', 2, 1);   // rubor                         // pómulo
+    px(g, H(4.6, .4), PIEL[2]);                                                    // brillo de la nariz
     px(g, H(3, 4), PIEL[2]);
     pieza(g, [H(-1.6, 1), H(.2, .8), H(.2, -1.8), H(-1.4, -2)], PIEL[1]); px(g, H(-.8, -.4), PIEL[0]);   // oreja
 
     /* pelo de punta: casco + mechones hacia atrás y arriba que se mecen */
     const P = F.pelo, viento = Math.max(-1, Math.min(1, vel / 300)) * dir;
     const mece = (i, k = 1) => Math.sin(reloj * 4 + i * 1.7 + (f.semilla || 0)) * .5 * k;
-    const casco = [H(-5.6, 0), H(-5.5, 4), H(-3.6, 6.8), H(0, 8), H(3.4, 7), H(5.2, 4.4), H(4.3, 3.4), H(2.4, 3.8), H(.8, 2.8), H(-.6, 3), H(-2, 1.6), H(-2.4, -2.6), H(-4.4, -3)];
-    const mechones = [
-      [H(-4.5, -1.5), H(-2.8, -.2), H(-10 - viento * 2, -3 + mece(0))],
-      [H(-5.2, 1), H(-4.5, 4), H(-11.5 - viento * 2, 2.5 + mece(1))],
-      [H(-4.8, 3.5), H(-2.5, 6.5), H(-10 - viento * 1.5, 8.5 + mece(2))],
-      [H(-3, 6), H(.5, 7.8), H(-5 - viento, 12.5 + mece(3))],
-      [H(-.5, 7.5), H(3, 7), H(1 - viento * .5, 13 + mece(4))],
-      [H(2.4, 7.2), H(5, 4.4), H(6.6, 10 + mece(5))],
-      [H(3, 5), H(5.2, 4.2), H(5.6, 1.6 + mece(6, .3))],             // flequillo que cae sobre la frente
+    const casco = [H(-5.8, 0), H(-5.6, 4), H(-3.6, 7), H(0, 8.2), H(3.4, 7.2), H(5.3, 4.6), H(4.3, 3.4), H(2.4, 3.8), H(.8, 3), H(-.6, 3.2), H(-2, 1.6), H(-2.6, -3.2), H(-4.8, -3.8)];
+    const mechones = [                                                // mechones gruesos que caen, con volumen
+      [H(-4.6, 1), H(-2.6, -1.5), H(-7.4 - viento * 1.5, -5.2 + mece(0))],
+      [H(-5.6, 4), H(-5, 0), H(-9.6 - viento * 2, 0 + mece(1))],
+      [H(-4.4, 6), H(-5.6, 2.5), H(-10 - viento * 2, 5.5 + mece(2))],
+      [H(-3.4, 6.6), H(-.4, 8), H(-6.6 - viento * 1.5, 10 + mece(3))],
+      [H(-1.4, 7.8), H(2.2, 7.6), H(-1.2 - viento, 11.4 + mece(4))],
+      [H(1.4, 7.6), H(4.4, 5.6), H(4.6, 9.8 + mece(5))],
+      [H(2.6, 6.6), H(5.4, 4.6), H(6.2, 1 + mece(6, .3))],             // flequillo que cae sobre la frente
+      [H(.6, 6.4), H(3.4, 6), H(2.4, 1.4 + mece(7, .3))],
+      [H(-.8, 3.6), H(1.4, 3.6), H(.4, -1.8)],                          // mechón delante de la oreja
     ];
-    for (const m of mechones) contorno(g, m);
-    contorno(g, casco);
+    for (const m of mechones) contorno(g, m, bordeDe(P[0]));
+    contorno(g, casco, bordeDe(P[0]));
     relleno(g, casco, P[1]);
     for (const m of mechones) relleno(g, m, P[1]);
     for (const [a, b, c] of mechones) { relleno(g, [mitad(a, b, .5), b, mitad(b, c, .55)], P[0]); trazo(g, mitad(a, b, .3), mitad(mitad(a, b, .3), c, .6), 1, P[2]); }
@@ -373,25 +377,23 @@ const Luchador = (() => {
     relleno(g, [H(.4, 2.9), H(1.4, 3.2), H(1, .4), H(.5, .6)], P[1]);                                  // patilla
 
     // cinta de la frente
-    miembro(g, H(-5.6, 3), H(4.9, 3.4), [2.6, 2.6], ACENTO, { redondo: .1 });
-    trazo(g, H(-3, 3.6), H(4.2, 3.9), 1, ACENTO[2]);
+    miembro(g, H(-5.6, 3.4), H(4.9, 3.8), [1.6, 1.6], ACENTO, { redondo: .1 });
     if (F.peto) px(g, H(3, 3.4), ORO[2]);
 
     // ojo, ceja y boca
     const parpadeo = ((reloj + (f.semilla || 0)) % 3.4) < .12;
-    const o = dir > 0 ? H(1.7, .6) : H(4.7, .6), ojo = [Math.round(o[0]), Math.round(o[1])];
-    trazo(g, H(1.2, 2.1), H(4.7, 1.3), 1, CONTORNO);                      // ceja fruncida
-    if (f.estado === 'ko') { px(g, [ojo[0] + 1, ojo[1] - 1], CONTORNO, 1, 3); px(g, [ojo[0], ojo[1]], CONTORNO, 3, 1); }
-    else if (parpadeo || f.estado === 'dano') px(g, [ojo[0], ojo[1] + 1], CONTORNO, 3, 1);
+    const o = dir > 0 ? H(2.5, .6) : H(4.1, .6), ojo = [Math.round(o[0]), Math.round(o[1]) - 1];
+    trazo(g, H(1.6, 2.4), H(4.6, 1.9), 1, oscurecer(P[0], .7));               // ceja
+    if (f.estado === 'ko') { px(g, [ojo[0], ojo[1]], '#2a1a22', 1, 1); px(g, [ojo[0] + 1, ojo[1] + 1], '#2a1a22', 1, 1); px(g, [ojo[0], ojo[1] + 2], '#2a1a22', 1, 1); }
+    else if (parpadeo || f.estado === 'dano') px(g, [ojo[0], ojo[1] + 2], '#2a1a22', 2, 1);
     else {
-      px(g, ojo, '#ffffff', 3, 2);
-      px(g, [ojo[0] + (dir > 0 ? 1 : 0), ojo[1]], F.ojos, 2, 2);
-      px(g, [ojo[0] + (dir > 0 ? 2 : 0), ojo[1]], CONTORNO, 1, 2);
-      px(g, [ojo[0], ojo[1] - 1], CONTORNO, 3, 1);
+      px(g, ojo, '#1c1220', 2, 3);
+      px(g, [ojo[0], ojo[1] + 2], F.ojos === '#2a2236' ? '#4a3858' : F.ojos, 2, 1);
+      px(g, [ojo[0] + (dir > 0 ? 1 : 0), ojo[1]], '#ffffff', 1, 1);
     }
     const grito = f.estado === 'puno' || f.estado === 'patada' || cargando || f.estado === 'dano' || f.estado === 'victoria';
-    if (grito) { const b = dir > 0 ? H(3.2, -3.2) : H(4.2, -3.2); px(g, b, '#5a1220', 2, 2); px(g, [b[0] + (dir > 0 ? 1 : 0), b[1]], '#f6efe4', 1, 1); }
-    else trazo(g, H(3, -3.3), H(4.4, -3.1), 1, PIEL[0]);
+    if (grito) { const b = dir > 0 ? H(3.4, -3.4) : H(4.4, -3.4); px(g, b, '#7a2a30', 2, 2); }
+    else px(g, dir > 0 ? H(3.6, -3.4) : H(4.3, -3.4), PIEL[0], 2, 1);
 
     const punta = brazo(homF, J.codoF, J.manoF, false, true);
     flash = false;
