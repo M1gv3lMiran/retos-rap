@@ -1649,7 +1649,7 @@ const Cielo = (() => {
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
   }
   const TEMAS = {
-    t4c: { datos: DRAGON, fondo: [9, 4, 5], halo: 'rgba(130,12,28,.30)', linea: '#ff2e43', punto: '#ff8a95', texto: '#ff9aa4', letra: '#ffb3ba',
+    t4c: { datos: { p: [], e: [], l: [] }, img: 'img/dragon-t4c.png', fondo: [9, 4, 5], halo: 'rgba(130,12,28,.30)', linea: '#ff2e43', punto: '#ff8a95', texto: '#ff9aa4', letra: '#ffb3ba',
            lema: ['CTF · TALENT4CYBER', 'OPERACIÓN ESTRECHO FANTASMA', 'MCCE · MMXXVI'],
            spr: sprite('rgba(255,240,242,1)', 'rgba(255,150,160,.95)', 'rgba(255,44,64,.3)') },
     mlg: { datos: PEGASO, fondo: [3, 7, 14], halo: 'rgba(14,60,140,.32)', linea: '#2f8cff', punto: '#8cc4ff', texto: '#9ccbff', letra: '#b8dcff',
@@ -1696,6 +1696,7 @@ const Cielo = (() => {
 
   for (const k in TEMAS) {
     const T = TEMAS[k], d = T.datos, em = emblema();
+    if (T.img) { const im = new Image(); im.src = T.img; T.silueta = im; }
     const fig = d.p.map(q => [q[0] / 1000 * FS, q[1] / 1000 * FS, q[3], q[2] / 1000 * FS]);
     const off = fig.length;
     const pts = fig.concat(em.p);
@@ -1707,7 +1708,7 @@ const Cielo = (() => {
     T.EA = new Uint16Array(NE); T.EB = new Uint16Array(NE); T.EW = new Uint8Array(NE);
     eds.forEach((q, j) => { T.EA[j] = q[0]; T.EB[j] = q[1]; T.EW[j] = q[2]; });
     T.adj = Array.from({ length: N }, () => []); T.main = [];
-    for (let j = 0; j < NE; j++) if (T.EW[j] > 0 && T.EA[j] < off) { T.adj[T.EA[j]].push(T.EB[j]); T.adj[T.EB[j]].push(T.EA[j]); T.main.push(j); }
+    for (let j = 0; j < NE; j++) if (T.EW[j] > 0 && (T.EA[j] < off || !off)) { T.adj[T.EA[j]].push(T.EB[j]); T.adj[T.EB[j]].push(T.EA[j]); T.main.push(j); }
     T.SX = new Float32Array(N); T.SY = new Float32Array(N); T.SN = new Float32Array(N);
     T.spawn = () => { const j = T.main[(Math.random() * T.main.length) | 0]; return { a: T.EA[j], b: T.EB[j], t: 0, hops: 6 + (Math.random() * 14 | 0), v: .5 + Math.random() * .6 }; };
     T.pulses = []; for (let i = 0; i < 16; i++) { const q = T.spawn(); q.t = Math.random(); T.pulses.push(q); }
@@ -1807,6 +1808,18 @@ const Cielo = (() => {
         for (let q = 0; q < c; q++) { const j = arr[q]; ctx.moveTo(SX[EA[j]], SY[EA[j]]); ctx.lineTo(SX[EB[j]], SY[EB[j]]); }
         ctx.stroke();
       }
+    }
+
+    // silueta rellena (dragón rojo de Talent4Cyber): gira con el medallón y brilla
+    if (T.silueta && T.silueta.complete && T.silueta.naturalWidth) {
+      const dpr = cv.width / W, lado = 2 * .98 * k;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.setTransform(dpr * ca, 0, 0, dpr, dpr * cx, dpr * (cy - bob * k));
+      ctx.shadowColor = 'rgba(255,46,67,.75)'; ctx.shadowBlur = 28 * Math.abs(ca);
+      ctx.globalAlpha = .9 * m * cara;
+      ctx.drawImage(T.silueta, -lado / 2, -lado / 2, lado, lado);
+      ctx.shadowBlur = 0; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'lighter';
     }
 
     ctx.fillStyle = T.punto; ctx.globalAlpha = .42 * m * cara;
