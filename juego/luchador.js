@@ -10,7 +10,7 @@
    y en la última el pelo se vuelve blanco.
    ===================================================================== */
 const Luchador = (() => {
-  const ESC = 1, TALLA = 1.15, K = ESC / .5 * TALLA;     // TALLA: se dibuja un poco más grande que el esqueleto
+  const ESC = 2, TALLA = 1.15, K = ESC / .5 * TALLA;     // TALLA: se dibuja un poco más grande que el esqueleto
   const CONTORNO = '#140a10';
   const PIEL = ['#c07a56', '#efbd92', '#ffe0c0'], PIEL_ATRAS = ['#94583f', '#cc966f', '#e5b089'];
   const VENDA = ['#a39a8a', '#e6dfcf', '#ffffff'];
@@ -45,24 +45,12 @@ const Luchador = (() => {
   const mitad = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   const norm = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 
-  // relleno de un polígono cualquiera por líneas (par-impar)
-  function relleno(g, pts, col, gordo) {
-    g.fillStyle = C(col);
-    let y0 = Infinity, y1 = -Infinity;
-    for (const p of pts) { if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
-    const n = pts.length;
-    for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
-      const yc = y + .5, xs = [];
-      for (let i = 0; i < n; i++) {
-        const a = pts[i], b = pts[(i + 1) % n];
-        if ((a[1] <= yc && b[1] > yc) || (b[1] <= yc && a[1] > yc)) xs.push(a[0] + (yc - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
-      }
-      xs.sort((p, q) => p - q);
-      for (let i = 0; i + 1 < xs.length; i += 2) { const l = Math.round(xs[i]), r = Math.round(xs[i + 1]); if (r > l) { if (gordo) g.fillRect(l - 1, y - 1, r - l + 2, 3); else g.fillRect(l, y, r - l, 1); } }
-    }
-  }
-  const OFF = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const contorno = (g, pts, col = CONTORNO) => relleno(g, pts, col, true);   // una pasada: el polígono engordado 1 px
+  // Dibujo a resolución completa con trazados del navegador (bordes limpios y suavizados).
+  // S: tamaño de un «píxel» del diseño original (los grosores se escalan con él).
+  const S = K / 2.3;
+  function camino(g, pts) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); }
+  function relleno(g, pts, col) { if (pts.length < 3) return; camino(g, pts); g.fillStyle = C(col); g.fill(); }
+  function contorno(g, pts, col = CONTORNO) { if (pts.length < 3) return; camino(g, pts); g.strokeStyle = C(col); g.lineWidth = 2.4 * S; g.lineJoin = 'round'; g.stroke(); }
   // perfil «selectivo»: cada pieza se contornea con una versión oscura de su propio color
   const bordeDe = col => oscurecer(col, .3);
   // Chaikin: cada pasada corta las esquinas; las formas dejan de ser rectas y ganan volumen
@@ -75,17 +63,14 @@ const Luchador = (() => {
     return pts;
   }
   const pieza = (g, pts, col, n = 1) => { pts = suave(pts, n); contorno(g, pts, bordeDe(col)); relleno(g, pts, col); return pts; };
-  function trazo(g, a, b, w, col) {
-    const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2));
-    g.fillStyle = C(col);
-    for (let i = 0; i <= n; i++) { const x = a[0] + dx * i / n, y = a[1] + dy * i / n; g.fillRect(Math.round(x - w / 2), Math.round(y - w / 2), w, w); }
+  function linea(g, pts, w, col) {
+    if (pts.length < 2) return;
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.strokeStyle = C(col); g.lineWidth = Math.max(.8, w * S); g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
   }
-  const linea = (g, pts, w, col) => { for (let i = 0; i < pts.length - 1; i++) trazo(g, pts[i], pts[i + 1], w, col); };
-  const px = (g, p, col, w = 1, h = 1) => { g.fillStyle = C(col); g.fillRect(Math.round(p[0]), Math.round(p[1]), w, h); };
-  function circulo(g, c, r, col) {
-    g.fillStyle = C(col); const cx = Math.round(c[0]), cy = Math.round(c[1]);
-    for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y + r * .8)); g.fillRect(cx - w, cy + y, w * 2 + 1, 1); }
-  }
+  const trazo = (g, a, b, w, col) => linea(g, [a, b], w, col);
+  const px = (g, p, col, w = 1, h = 1) => { g.fillStyle = C(col); g.fillRect(p[0] - w * S / 2, p[1] - h * S / 2, w * S, h * S); };
+  function circulo(g, c, r, col) { g.beginPath(); g.arc(c[0], c[1], Math.max(.5, r), 0, Math.PI * 2); g.fillStyle = C(col); g.fill(); }
   const triangulo = (g, p, col) => relleno(g, p, col);
 
   /* Pieza alargada con volumen: de a a b con un perfil de anchos repartidos
@@ -146,7 +131,7 @@ const Luchador = (() => {
     for (let i = 0; i < 20; i++) {
       const fase = (reloj * .5 + i * .131) % 1;
       const x = J.cadera[0] + Math.sin(i * 7.3 + reloj * .8) * 20 * K, y = J.cadera[1] + (22 - fase * 75) * K;
-      g.globalAlpha = 1 - fase; g.fillRect(Math.round(x), Math.round(y), 1, i % 4 ? 1 : 2);
+      g.globalAlpha = 1 - fase; g.fillRect(x, y, S, (i % 4 ? 1 : 2) * S);
     }
     g.globalAlpha = 1;
   }
@@ -245,11 +230,8 @@ const Luchador = (() => {
     flash = false;
 
     // sombra en el suelo
-    const base = (f.yBase || f.y) * ESC, alt = Math.max(0, base - oy), sw = Math.max(8, 24 - alt * .12);
-    g.fillStyle = 'rgba(0,0,0,.32)';
-    g.fillRect(Math.round(ox - sw), Math.round(base), Math.round(sw * 2), 2);
-    g.fillRect(Math.round(ox - sw * .75), Math.round(base - 1), Math.round(sw * 1.5), 1);
-    g.fillRect(Math.round(ox - sw * .75), Math.round(base + 2), Math.round(sw * 1.5), 1);
+    const base = (f.yBase || f.y) * ESC, alt = Math.max(0, base - oy), sw = Math.max(8, 24 - alt * .06 / S) * S;
+    g.beginPath(); g.ellipse(ox, base + S, sw, 2.4 * S, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,.3)'; g.fill();
 
     aura(g, f, J, reloj, F, cargando);
     flash = (f.flash || 0) > 0;
@@ -385,13 +367,22 @@ const Luchador = (() => {
       trazo(g, mitad(a, b, .25), mitad(a, b, .75), 1, ACENTO[2]);
     }
 
-    /* cabeza: cara fina, mentón marcado, nariz pequeña */
-    pieza(g, [H(-4.8, 1.5), H(-3.9, 4.8), H(-1, 6.5), H(2, 6.3), H(3.9, 4.6), H(4.5, 2.2), H(4.5, .9), H(5.1, -.5), H(4.5, -1.1), H(4.4, -2.3), H(3.9, -3.5), H(2.9, -5.3), H(1.8, -5.8), H(.4, -4.8), H(-1.8, -3.3), H(-3.8, -1.4)], PIEL[1]);
-    relleno(g, [H(-1.8, -3.3), H(.4, -4.8), H(1.8, -5.8), H(1.6, -4.5), H(.4, -3.4), H(-1, -2)], PIEL[0]);   // sombra bajo la mandíbula
-    trazo(g, H(2.2, -1.4), H(1.4, -3.4), 1, PIEL[0]);                                                 // pómulo
-    px(g, H(4.3, .4), PIEL[2]); px(g, H(4.1, -1.2), PIEL[0]);                                         // nariz
-    px(g, H(2.9, -1.8), '#f0a090');                                                                    // rubor
-    pieza(g, [H(-1.4, 1), H(.1, .8), H(.1, -1.6), H(-1.2, -1.8)], PIEL[1]); px(g, H(-.7, -.4), PIEL[0]);   // oreja
+    /* cabeza: óvalo natural, nariz recta, labios y mentón suaves */
+    const HU = HS, ANG = Math.atan2(AD[1], AD[0]) + (dir < 0 ? Math.PI : 0);
+    const elipse = (c, rx, ry, col, rot = 0) => { g.beginPath(); g.ellipse(c[0], c[1], rx * HU, ry * HU, ANG + rot, 0, Math.PI * 2); g.fillStyle = C(col); g.fill(); };
+    const curva = (pts, w, col) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.strokeStyle = C(col); g.lineWidth = w * HU; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+    const cara = pieza(g, [H(-4.9, 1.6), H(-4.3, 4.8), H(-1.3, 6.6), H(2, 6.4), H(3.9, 4.9), H(4.5, 2.6), H(4.4, 1.3), H(4.8, .1), H(5.25, -.75), H(4.65, -1.15), H(4.55, -1.8), H(4.65, -2.35), H(4.3, -2.8), H(4.1, -3.7), H(3.6, -4.8), H(2.5, -5.6), H(1.1, -5.4), H(-.6, -4.3), H(-2.4, -3), H(-4, -1.2)], PIEL[1], 1);
+    relleno(g, suave([H(-.6, -4.3), H(1.1, -5.4), H(2.5, -5.6), H(2.2, -4.7), H(.8, -3.7), H(-.6, -2.4), H(-2.2, -2.8)], 1), PIEL[0]);   // sombra bajo la mandíbula
+    g.save(); g.globalAlpha = .35;
+    relleno(g, suave([H(1, -.6), H(2.6, -1.2), H(3.1, -3), H(2.2, -4.3), H(1, -3.2)], 2), PIEL[0]);   // mejilla
+    relleno(g, suave([H(1.4, 2.4), H(4.1, 2.2), H(4.3, .4), H(1.8, .2)], 1), PIEL[0]);                 // cuenca del ojo
+    elipse(H(3.1, -1.5), .9, .45, '#f08a7a');                                                          // rubor
+    g.restore();
+    curva([H(4.45, 1.2), H(4.85, .1), H(5.15, -.65)], .14, PIEL[2]);                                    // luz en el puente de la nariz
+    curva([H(4.95, -.95), H(4.5, -1.05)], .16, PIEL[0]);                                                // aleta de la nariz
+    // oreja con su pliegue
+    pieza(g, [H(-1.5, 1.2), H(-.2, 1.1), H(.3, .2), H(.1, -1.4), H(-.6, -1.9), H(-1.4, -1.5)], PIEL[1], 2);
+    curva([H(-.9, .7), H(-.2, .2), H(-.4, -1.1)], .16, PIEL[0]);
 
     /* pelo: casco + mechones que caen y se mecen */
     const P = F.pelo, viento = Math.max(-1, Math.min(1, vel / 300)) * dir;
@@ -417,27 +408,39 @@ const Luchador = (() => {
     relleno(g, [H(-5.4, 0), H(-4.4, -2.8), H(-2.4, -2.5), H(-2.5, 0)], P[0]);
     trazo(g, H(-2, 6.5), H(1.5, 7.1), 1, P[2]); trazo(g, H(-4.4, 3.4), H(-3.1, 5.5), 1, P[2]); trazo(g, H(-.4, 6.8), H(2.2, 6.6), 1, P[2]);
     relleno(g, [H(.4, 2.9), H(1.3, 3.2), H(.9, .4), H(.5, .6)], P[1]);                                  // patilla
+    g.save(); g.globalAlpha = .7;
+    for (let i = 0; i < 12; i++) {                                                                      // mechas finas
+      const t = i / 11, borde = mitad(H(-5.2, 1), H(4.6, 4.4), t), arriba = H(-1.6 + t * 1.6, 7.9 - Math.abs(t - .45) * 1.4);
+      linea(g, [arriba, mitad(arriba, borde, .55), borde], .5, i % 3 === 0 ? P[2] : oscurecer(P[1], .75));
+    }
+    g.restore();
     circulo(g, moño, Math.round(1.6 * K), bordeDe(F.pelo[0])); circulo(g, moño, Math.round(1.1 * K), F.pelo[1]);
-    trazo(g, [moño[0] - dir * K, moño[1] - .6 * K], [moño[0] - dir * 2.2 * K, moño[1] + .6 * K], Math.round(K), F.blanco ? '#dfe6ff' : OBI[1]);   // lazo naranja
+    trazo(g, [moño[0] - dir * K, moño[1] - .6 * K], [moño[0] - dir * 2.2 * K, moño[1] + .6 * K], 2.3, F.blanco ? '#dfe6ff' : OBI[1]);   // lazo naranja
     if (F.peto) px(g, H(2.6, 3.3), ORO[2]);
 
-    // ojo, ceja y boca
+    // ojo almendrado con iris, pupila y brillo; ceja y boca naturales
     const parpadeo = ((reloj + (f.semilla || 0)) % 3.4) < .12;
-    const o = dir > 0 ? H(2.2, .9) : H(3.9, .9), ojo = [Math.round(o[0]), Math.round(o[1]) - 1];
-    trazo(g, H(1.5, 2.3), H(4.1, 1.9), 1, oscurecer(P[0], .7));               // ceja
-    if (f.estado === 'ko') { for (const [x, y] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) px(g, [ojo[0] + x, ojo[1] + y], '#2a1a22'); }
-    else if (parpadeo || f.estado === 'dano') px(g, [ojo[0], ojo[1] + 2], '#2a1a22', 3, 1);
+    const E = H(2.75, .9), cejaCol = oscurecer(P[0], .8);
+    relleno(g, [H(1.7, 2.15), H(3, 2.45), H(4.25, 2.05), H(4.2, 1.8), H(3, 2.1), H(1.75, 1.9)], cejaCol);   // ceja
+    if (f.estado === 'ko') { curva([H(2.2, 1.4), H(3.3, .4)], .22, '#2a1a22'); curva([H(2.2, .4), H(3.3, 1.4)], .22, '#2a1a22'); }
+    else if (parpadeo || f.estado === 'dano') curva([H(2, .9), H(2.8, .7), H(3.6, .85)], .22, '#2a1a22');
     else {
-      px(g, [ojo[0], ojo[1]], '#1c1220', 3, 1);                               // párpado
-      px(g, [ojo[0] + (dir > 0 ? 0 : 1), ojo[1] + 1], '#f4f0ea', 2, 2);       // blanco del ojo
-      px(g, [ojo[0] + (dir > 0 ? 1 : 0), ojo[1] + 1], '#1c1220', 2, 3);       // pupila
-      px(g, [ojo[0] + (dir > 0 ? 1 : 0), ojo[1] + 3], F.ojos === '#2a2236' ? '#4a3858' : F.ojos, 2, 1);
-      px(g, [ojo[0] + (dir > 0 ? 2 : 0), ojo[1] + 1], '#ffffff');
+      relleno(g, suave([H(2, .95), H(2.7, 1.45), H(3.55, 1.2), H(3.6, .75), H(2.8, .45)], 1), '#f6f1ea');   // blanco del ojo
+      const iris = H(3.05, .9);
+      elipse(iris, .36, .42, F.ojos === '#2a2236' ? '#4a3156' : F.ojos);
+      elipse(iris, .2, .24, '#140c16');
+      elipse(H(3.2, 1.08), .09, .09, '#ffffff');
+      curva([H(1.9, 1), H(2.7, 1.5), H(3.6, 1.25), H(3.75, 1.05)], .2, '#1a1018');                         // párpado y pestaña
+      curva([H(2.3, .55), H(3.4, .6)], .08, PIEL[0]);
     }
     const grito = f.estado === 'puno' || f.estado === 'patada' || cargando || f.estado === 'dano' || f.estado === 'victoria';
-    const bo = dir > 0 ? H(3.2, -3.2) : H(4, -3.2);
-    if (grito) { px(g, bo, '#6a2028', 2, 2); px(g, [bo[0], bo[1]], '#f6efe4', 2, 1); }
-    else px(g, bo, oscurecer(PIEL[0], .85), 2, 1);
+    if (grito) {
+      relleno(g, suave([H(3.6, -2.05), H(4.5, -2.1), H(4.35, -2.95), H(3.75, -2.85)], 1), '#5a1a22');
+      curva([H(3.7, -2.15), H(4.4, -2.18)], .14, '#f4ede2');
+    } else {
+      curva([H(3.55, -2.25), H(4.1, -2.3), H(4.5, -2.2)], .14, '#8a3f3a');                               // labios
+      curva([H(3.9, -2.6), H(4.3, -2.62)], .1, PIEL[2]);
+    }
 
     const punta = brazo(homF, J.codoF, J.manoF, false, true);
     flash = false;
@@ -445,8 +448,8 @@ const Luchador = (() => {
     efectos(g, f, J, F, homF, punta);
     if (cargando) {
       // el puño brilla mientras carga el golpe fuerte
-      const col = F.aura || ['#ffffff', '#ffe9a8', '#ff9a2e'], pulso = 2 + Math.round((Math.sin(reloj * 30) + 1));
-      g.save(); g.globalAlpha = .55; circulo(g, J.manoF, pulso + 3, col[2]); g.restore(); circulo(g, J.manoF, pulso, col[1]);
+      const col = F.aura || ['#ffffff', '#ffe9a8', '#ff9a2e'], pulso = (2 + (Math.sin(reloj * 30) + 1)) * S;
+      g.save(); g.globalAlpha = .55; circulo(g, J.manoF, pulso + 3 * S, col[2]); g.restore(); circulo(g, J.manoF, pulso, col[1]);
     }
     chispas(g, J, reloj, F);
     return J;
@@ -454,18 +457,18 @@ const Luchador = (() => {
 
   // Retrato animado (perfil, etapas, sala de espera): lienzo 144×162 a escala entera
   function retrato(canvas, datos, reloj) {
-    const lo = retrato.lo || (retrato.lo = Object.assign(document.createElement('canvas'), { width: 192, height: 216 }));
-    const g = lo.getContext('2d'); g.clearRect(0, 0, 192, 216);
+    const lo = retrato.lo || (retrato.lo = Object.assign(document.createElement('canvas'), { width: 384, height: 432 }));
+    const g = lo.getContext('2d'); g.clearRect(0, 0, 384, 432);
     const f = datos.muneco;
     f.x = 96; f.y = 212; f.yBase = 212; f.forma = datos.forma; f.color = datos.color; f.facing = 1; f.vx = 0;
     if (f.semilla === undefined) f.semilla = Math.random() * 3;
     Stick.animar(f, datos.dt || .016, reloj);
     dibujar(g, f, Stick.articulaciones(f), reloj);
-    const c = canvas.getContext('2d'); c.imageSmoothingEnabled = false;
+    const c = canvas.getContext('2d'); c.imageSmoothingEnabled = true;
     c.clearRect(0, 0, canvas.width, canvas.height);
-    const s = Math.max(1, Math.floor(Math.min(canvas.width / 192, canvas.height / 216)));
-    c.drawImage(lo, Math.round((canvas.width - 192 * s) / 2), canvas.height - 216 * s, 192 * s, 216 * s);
+    const s = Math.max(1, Math.floor(Math.min(canvas.width / 384, canvas.height / 432)));
+    c.drawImage(lo, Math.round((canvas.width - 384 * s) / 2), canvas.height - 432 * s, 384 * s, 432 * s);
   }
 
-  return { FORMAS, forma, dibujar, retrato, ESC, K, trazo, circulo, triangulo, relleno, oscurecer };
+  return { FORMAS, forma, dibujar, retrato, ESC, K, S, trazo, circulo, triangulo, relleno, oscurecer };
 })();

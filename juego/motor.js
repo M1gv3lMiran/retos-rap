@@ -87,7 +87,7 @@ const Motor = (() => {
   function combate(canvas, o) {
     const ctx = canvas.getContext('2d');
     const lo = Object.assign(document.createElement('canvas'), { width: 320, height: 160 }), g = lo.getContext('2d');
-    const lo2 = Object.assign(document.createElement('canvas'), { width: 960, height: 480 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
+    const lo2 = Object.assign(document.createElement('canvas'), { width: 1920, height: 960 }), g2 = lo2.getContext('2d');   // luchadores y efectos, más detalle
     const red = o.modo === 'red' ? o.red : null;
     const esc = Escenario.crear(o.ambiente || Escenario.claves[(Math.random() * 3) | 0], o.semilla || (Math.random() * 1e9) | 0);
 
@@ -263,7 +263,7 @@ const Motor = (() => {
     /* --- dibujo --- */
     function pintarLo(dt) {
       esc.dibujar(g, construir, reloj);
-      g2.clearRect(0, 0, 960, 480);
+      g2.clearRect(0, 0, 1920, 960);
       if (construir < esc.DUR - .3) return;
       const orden = GOLPES[B.estado] ? [A, B] : [B, A];
       for (const f of orden) { f.yBase = SUELO; Luchador.dibujar(g2, f, Stick.articulaciones(f), reloj); }
@@ -282,12 +282,12 @@ const Motor = (() => {
         const x = m.x * Luchador.ESC, y = m.y * Luchador.ESC, R = (m.grande ? 18 : 11) * Luchador.K * (.4 + k);
         g2.globalAlpha = 1 - k;
         for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 + m.x, l = j % 2 ? R * .55 : R; Luchador.trazo(g2, [x + Math.cos(a) * l * .3, y + Math.sin(a) * l * .3], [x + Math.cos(a) * l, y + Math.sin(a) * l], j % 2 ? 1 : 2, j % 2 ? m.c : '#ffffff'); }
-        if (k < .35) Luchador.circulo(g2, [x, y], Math.round(6 * (1 - k)), '#ffffff');
+        if (k < .35) Luchador.circulo(g2, [x, y], 6 * Luchador.S * (1 - k), '#ffffff');
       }
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i]; p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; }
         p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        g2.globalAlpha = Math.min(1, p.vida * 3); g2.fillStyle = p.c; g2.fillRect(Math.round(p.x * Luchador.ESC), Math.round(p.y * Luchador.ESC), (p.s || 1) + 1, (p.s || 1) + 1);
+        g2.globalAlpha = Math.min(1, p.vida * 3); g2.fillStyle = p.c; g2.fillRect(p.x * Luchador.ESC, p.y * Luchador.ESC, ((p.s || 1) + 1) * Luchador.S, ((p.s || 1) + 1) * Luchador.S);
       }
       g2.globalAlpha = 1;
     }
