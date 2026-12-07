@@ -15,7 +15,9 @@ const Luchador = (() => {
   const METAL = ['#5a6374', '#9aa4b6', '#dfe5ee', '#ffffff'], ORO = ['#9a6a1c', '#e0aa30', '#ffe27a'], MADERA = ['#5a361b', '#8d5f33', '#c08d55'];
   const LUZ = [-.45, -.89];               // la luz viene de arriba a la izquierda
 
-  const PELO_NEGRO = { pelo: ['#0f0b16', '#251d33', '#4a3d63'], ojos: '#2a2236' };
+  const PELO_NEGRO = { pelo: ['#121831', '#24305c', '#3f5290'], ojos: '#2a2236' };
+  const HAKAMA = ['#45454f', '#72727e', '#9c9ca8'], HAKAMA_ATRAS = ['#34343d', '#55555f', '#6f6f7a'];
+  const SAYA = ['#1a1016', '#3a2430', '#5e3c4c'];
   const FORMAS = [
     { nombre: 'Aprendiz',         desde: 0,    ...PELO_NEGRO, arma: null,      alcance: 0,  dano: 0 },
     { nombre: 'Novicio',          desde: 100,  ...PELO_NEGRO, arma: 'baston',  alcance: 14, dano: .05 },
@@ -138,7 +140,7 @@ const Luchador = (() => {
   /* ---------- armas ---------- */
   function arma(g, F, mano, d, f, reloj) {
     if (!F.arma) return null;
-    if (f.estado === 'quieto' || f.estado === 'andar' || f.estado === 'salto' || f.estado === 'bloq') d = norm([f.facing * .5, -.9]);   // en guardia, hacia arriba
+    if (f.estado === 'quieto' || f.estado === 'andar' || f.estado === 'salto' || f.estado === 'bloq') d = norm([f.facing * .85, .45]);   // en guardia, la hoja baja hacia delante
     const P = k => [mano[0] + d[0] * k, mano[1] + d[1] * k], perp = [-d[1], d[0]];
     if (F.arma === 'baston') {
       miembro(g, P(-14), P(26), [3, 3, 3], MADERA, { redondo: .1 });
@@ -255,10 +257,9 @@ const Luchador = (() => {
       relleno(g, [...pts, ...pts.slice().reverse().map(p => [p[0] + dir * 3, p[1]])], forro[0]);
       for (let k = 2; k < 7; k += 2) trazo(g, pts[k], [pts[k][0] + dir * 4, pts[k][1] + 6], 1, forro[0]);
     }
-    // colas de la cinta de la cabeza
-    const nudo = H(-5.5, 3);
-    const t1 = tira(nudo, dir, 7, reloj, vel, 0, 1.1), t2 = tira([nudo[0], nudo[1] + 1], dir, 6, reloj, vel, 1.7, 1.7);
-    for (const t of [t2, t1]) { linea(g, t, 4, CONTORNO); linea(g, t, 2, ACENTO[1]); linea(g, t.slice(0, 3), 1, ACENTO[2]); }
+    // coleta atada detrás de la cabeza
+    const nudo = H(-5.2, 3.6), coleta = tira(nudo, dir, 6, reloj, vel, 0, 1.6);
+    linea(g, coleta, 4, oscurecer(F.pelo[0], .5)); linea(g, coleta, 2, F.pelo[1]); linea(g, coleta.slice(0, 4), 1, F.pelo[2]);
     // cola de la bufanda
     if (F.bufanda) {
       const t = tira(T(.98, -3), dir, 10, reloj, vel, .8, 1.5);
@@ -267,7 +268,7 @@ const Luchador = (() => {
 
     /* piernas: pantalón ancho de gi y botas */
     const pierna = (cad, rod, pie, atras) => {
-      const ropa = atras ? GI_ATRAS : GI, bota = atras ? [BOTA[0], BOTA[0], BOTA[1]] : BOTA;
+      const ropa = atras ? HAKAMA_ATRAS : HAKAMA, bota = atras ? [BOTA[0], BOTA[0], BOTA[1]] : BOTA;
       const sd = norm([pie[0] - rod[0], pie[1] - rod[1]]), fd = [sd[1] * dir, -sd[0] * dir];
       const tob = mitad(rod, pie, .8);
       const o = [pie[0] - sd[0], pie[1] - sd[1]], L = (a, b) => [o[0] + sd[0] * a + fd[0] * b, o[1] + sd[1] * a + fd[1] * b];
@@ -288,9 +289,16 @@ const Luchador = (() => {
       const piel = atras ? PIEL_ATRAS : PIEL, ropa = atras ? GI_ATRAS : GI, munq = atras ? [ACENTO[0], ACENTO[0], ACENTO[1]] : ACENTO;
       const ar = miembro(g, hom, codo, [5.2, 5.4, 4.6, 4], piel);
       if (!atras) px(g, ar.P(.45, ar.s * .35), piel[2]);
-      miembro(g, mitad(hom, codo, -.15), mitad(hom, codo, .42), [8, 7.6, 6.6], ropa, { redondo: .2 });
-      const an = miembro(g, codo, mano, [4.4, 4.4, 3.8, 3.4], piel);
-      miembro(g, mitad(codo, mano, .62), mitad(codo, mano, .98), [4.6, 4.4], munq, { redondo: .05 });
+            const an = miembro(g, codo, mano, [4.4, 4.4, 3.8, 3.4], piel);
+            {
+        const A = mitad(hom, codo, -.12), B = mitad(codo, mano, .3), e = norm([B[0] - A[0], B[1] - A[1]]), q0 = [-e[1], e[0]], q = q0[1] < 0 ? [-q0[0], -q0[1]] : q0;   // q: hacia el lado de abajo
+        const caida = 4 + 5 * Math.abs(e[0]);                                   // con el brazo extendido la manga cuelga más
+        const S = (p, k, y = 0) => [p[0] + q[0] * k, p[1] + q[1] * k + y];
+        pieza(g, [S(A, -3.6), S(B, -3.2), S(B, 3.2, caida * .6), S(mitad(A, B, .55), 3.6, caida), S(A, 3.8, 2)], ropa[1]);
+        relleno(g, [S(B, 0, caida * .3), S(B, 3.2, caida * .6), S(mitad(A, B, .55), 3.6, caida), S(mitad(A, B, .5), 1, caida * .5)], ropa[0]);
+        trazo(g, S(mitad(A, B, .15), -1.8), S(mitad(A, B, .8), -1.6), 1, ropa[2]);
+        trazo(g, S(B, -3), S(B, 3, caida * .6), 1, oscurecer(ropa[0], .8));      // borde de la bocamanga
+      }
       const d = an.d, n = an.n;
       let punta = mano;
       if (conArma) punta = arma(g, F, mano, d, f, reloj) || mano;
@@ -316,9 +324,9 @@ const Luchador = (() => {
     pieza(g, [T(0, -5.5), T(.3, -5), T(.62, -5.6), T(.86, -6.4), T(.98, -4.5), T(1.02, -1.5), T(1.02, 2.5), T(.9, 5.6), T(.72, 6.2), T(.52, 5), T(.3, 4.6), T(0, 5.2)], GI[1]);
     relleno(g, [T(0, -5.5), T(.3, -5), T(.62, -5.6), T(.86, -6.4), T(.98, -4.5), T(.9, -2.4), T(.6, -2.6), T(.25, -2.6), T(0, -2.8)], GI[0]);
     relleno(g, [T(.62, 2.6), T(.85, 3.8), T(.78, 5.2), T(.6, 4.6)], GI[2]);
-    relleno(g, [T(1.02, -.4), T(1.02, 3.4), T(.88, 5.2), T(.58, 4.4)], PIEL[1]);           // escote en V
-    relleno(g, [T(.74, 3.4), T(.9, 5.1), T(.66, 4.5)], PIEL[0]);                           // pectoral
-    trazo(g, T(.76, 2.6), T(.68, 4.2), 1, PIEL[0]);
+    relleno(g, [T(1.02, -.4), T(1.02, 3.4), T(.88, 5.2), T(.58, 4.4)], '#e9e5da');           // cuello de la camisa interior
+    relleno(g, [T(1.02, .8), T(1.02, 3), T(.86, 4.2), T(.7, 4)], PIEL[1]);
+    trazo(g, T(.98, -.2), T(.6, 4.2), 1, '#b9b3a6');
     trazo(g, T(1.02, -.6), T(.56, 4.2), 1, GI[0]); trazo(g, T(.98, 3.6), T(.6, 4.6), 1, GI[0]);   // solapas
     trazo(g, T(.58, 4.2), T(.22, 4.4), 1, GI[0]);
     trazo(g, T(.45, -1), T(.2, 2.5), 1, GI[0]); trazo(g, T(.75, -3.5), T(.55, -.5), 1, GI[0]);     // pliegues
@@ -335,6 +343,11 @@ const Luchador = (() => {
     const nb = T(.1, 4.2), ond = Math.sin(reloj * 7 + (f.semilla || 0)) * 1.2;
     for (const [lx, ly] of [[-2.5, 8], [-.5, 9]]) { const fin = [nb[0] - dir * Math.abs(lx) + ond * .4 * (lx < -1 ? 1 : -1), nb[1] + ly]; linea(g, [nb, fin], 4, CONTORNO); linea(g, [nb, fin], 2, CINTO[1]); }
     circulo(g, nb, 2, CONTORNO); circulo(g, nb, 1, CINTO[2]);
+    if (F.arma && F.arma !== 'baston') {
+      const v0 = T(.14, 6), v1 = [v0[0] - dir * 24, v0[1] + 10];
+      miembro(g, v0, v1, [3, 3, 2.6], SAYA, { redondo: .3 });
+      trazo(g, mitad(v0, v1, .93), v1, 2, F.blanco ? '#dfe6ff' : ORO[1]);
+    }
 
     // cuello y bufanda
     miembro(g, T(.9, .6), H(-.6, -4.5), [5, 4.4], PIEL, { redondo: .1 });
@@ -377,7 +390,7 @@ const Luchador = (() => {
     relleno(g, [H(.4, 2.9), H(1.4, 3.2), H(1, .4), H(.5, .6)], P[1]);                                  // patilla
 
     // cinta de la frente
-    miembro(g, H(-5.6, 3.4), H(4.9, 3.8), [1.6, 1.6], ACENTO, { redondo: .1 });
+       // lazo de la coleta
     if (F.peto) px(g, H(3, 3.4), ORO[2]);
 
     // ojo, ceja y boca
