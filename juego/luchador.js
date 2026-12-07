@@ -175,7 +175,7 @@ const Luchador = (() => {
   /* ---------- efectos de ataque: estela del puño, tajo y barrido de patada ---------- */
   function fase(f) {
     const G = Stick.GOLPES[f.estado];
-    if (!G || f.estado === 'esp') return null;
+    if (!G) return null;
     const ini = G.pre * f.sf, fin = (G.pre + G.act) * f.sf + .09;
     if (f.t < ini - .015 || f.t > fin) return null;
     return Math.max(0, (f.t - ini) / (fin - ini));
@@ -195,12 +195,13 @@ const Luchador = (() => {
     const p = fase(f); if (p === null) return;
     const dir = f.facing, alfa = Math.max(0, 1 - p * 1.1);
     const col = F.blanco ? '#ffffff' : F.aura ? F.aura[1] : '#fff4d6';
-    if (f.estado === 'puno' && F.arma) {
+    const fuerte = f.estado === 'esp';
+    if ((f.estado === 'puno' || fuerte) && F.arma) {
       const r = Math.hypot(punta[0] - hom[0], punta[1] - hom[1]) + K, a1 = -1.25 + 2.3 * Math.min(1, p * 1.6 + .1);
       arco(g, hom, r - 7 * K, r + K, -1.25, a1, dir, F.arma === 'luz' || F.arma === 'energia' ? col : '#c8d6ff', alfa * .55);
       arco(g, hom, r - 3 * K, r, -1.25, a1, dir, '#ffffff', alfa * .9);
-    } else if (f.estado === 'puno') {
-      const m = J.manoF, d = norm([m[0] - hom[0], m[1] - hom[1]]), n = [-d[1], d[0]], L = (18 * alfa + 4) * K, w = 3 * K;
+    } else if (f.estado === 'puno' || fuerte) {
+      const m = J.manoF, d = norm([m[0] - hom[0], m[1] - hom[1]]), n = [-d[1], d[0]], L = ((fuerte ? 34 : 18) * alfa + 4) * K, w = (fuerte ? 5 : 3) * K;
       g.save(); g.globalAlpha = alfa * .6;
       relleno(g, [[m[0] + n[0] * w, m[1] + n[1] * w], [m[0] - n[0] * w, m[1] - n[1] * w], [m[0] - d[0] * L, m[1] - d[1] * L]], '#ffffff');
       g.globalAlpha = alfa * .8;
@@ -431,8 +432,9 @@ const Luchador = (() => {
 
     efectos(g, f, J, F, homF, punta);
     if (cargando) {
-      const col = F.aura || ['#ffffff', '#9ee7ff', '#2f8cff'], pulso = 4 + Math.round((Math.sin(reloj * 30) + 1) * 1.5);
-      circulo(g, J.manoF, pulso + 3, col[2]); circulo(g, J.manoF, pulso, col[1]); circulo(g, J.manoF, Math.max(1, pulso - 3), col[0]);
+      // el puño brilla mientras carga el golpe fuerte
+      const col = F.aura || ['#ffffff', '#ffe9a8', '#ff9a2e'], pulso = 2 + Math.round((Math.sin(reloj * 30) + 1));
+      g.save(); g.globalAlpha = .55; circulo(g, J.manoF, pulso + 3, col[2]); g.restore(); circulo(g, J.manoF, pulso, col[1]);
     }
     chispas(g, J, reloj, F);
     return J;

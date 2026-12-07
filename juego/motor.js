@@ -14,7 +14,7 @@ const Stick = (() => {
   const GOLPES = {
     puno:   { pre: .07, act: .08, post: .13, alcance: 62, dano: 7,  empuje: 200 },
     patada: { pre: .15, act: .10, post: .20, alcance: 82, dano: 11, empuje: 320 },
-    esp:    { pre: .30, act: .12, post: .28, alcance: 0,  dano: 24, empuje: 560 },   // lanza una ráfaga de energía
+    esp:    { pre: .22, act: .13, post: .26, alcance: 104, dano: 22, empuje: 560 },  // golpe fuerte: embestida cuerpo a cuerpo
   };
   function nuevo(o) {
     return Object.assign({
@@ -50,8 +50,9 @@ const Stick = (() => {
         if (!f.enSuelo) P.bl = [.6, -.6];
         break;
       case 'esp':
-        if (fase === 0) { P.fa = [-.9, -.1]; P.ba = [-1.0, -.3]; P.agacha = 8; P.lean = -.1; P.fl = [.6, -.2]; P.bl = [-.6, -.3]; }
-        else { P.fa = [1.6, 1.58]; P.ba = [1.45, 1.5]; P.lean = .28; P.agacha = 9; P.fl = [.95, .3]; P.bl = [-.95, -.55]; }
+        if (fase === 0) { P.fa = [-.7, .7]; P.ba = [1.0, 2.6]; P.agacha = 8; P.lean = -.18; P.fl = [.55, -.1]; P.bl = [-.5, -.2]; }   // carga el puño atrás
+        else if (fase === 1) { P.fa = [1.57, 1.57]; P.ba = [-.6, .7]; P.lean = .42; P.agacha = 8; P.fl = [.95, .35]; P.bl = [-.85, -.1]; }
+        else { P.fa = [1.3, 1.8]; P.lean = .2; P.agacha = 5; P.fl = [.7, .2]; P.bl = [-.6, -.1]; }
         break;
     }
     return P;
@@ -198,16 +199,11 @@ const Motor = (() => {
       const g = GOLPES[f.estado];
       if (g) {
         const ini = g.pre * f.sf, act = (g.pre + g.act) * f.sf, tot = (g.pre + g.act + g.post) * f.sf;
-        if (f.estado === 'esp') {
-          if (!f.lanzo && f.t >= ini) {
-            f.lanzo = true;
-            const J = Stick.articulaciones(f), F = Luchador.FORMAS[f.forma] || {};
-            rafagas.push({ x: J.manoF[0] + f.facing * 10, y: J.manoF[1], vx: f.facing * 620, dueno: f, vida: 1.6, col: F.aura || ['#ffffff', '#9ee7ff', '#2f8cff'] });
-          }
-        } else if (local && !f.golpeo && f.t >= ini && f.t <= act && otro.estado !== 'ko') {
+        if (f.estado === 'esp' && f.enSuelo && f.t >= ini && f.t <= act && !f.golpeo) f.vx = f.facing * 640;   // embestida
+        if (local && !f.golpeo && f.t >= ini && f.t <= act && otro.estado !== 'ko') {
           const J = Stick.articulaciones(f), punta = f.estado === 'patada' ? J.pieF : J.manoF;
           const dx = (otro.x - f.x) * f.facing, dy = Math.abs((otro.y - 60) - punta[1]);
-          if (dx > -10 && dx < g.alcance + (f.estado === 'puno' ? f.alc : 0) && dy < 70) { f.golpeo = true; conecta(f, otro, g, punta[0], punta[1], false); }
+          if (dx > -10 && dx < g.alcance + (f.estado === 'puno' ? f.alc : 0) && dy < 70) { f.golpeo = true; conecta(f, otro, g, punta[0], punta[1], f.estado === 'esp'); }
         }
         if (f.t >= tot) { f.estado = f.enSuelo ? 'quieto' : 'salto'; f.lanzo = false; }
       }
@@ -310,7 +306,7 @@ const Motor = (() => {
         ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
         ctx.fillText(f.nombre.toUpperCase() + '  ·  ' + Math.ceil(f.hp) + '/' + f.hpMax, x, 18);
         ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.fillStyle = '#ffe9a8';
-        ctx.fillText((Luchador.FORMAS[f.forma] || {}).nombre.toUpperCase() + (f.energia >= 100 ? (f === A ? '  ·  RÁFAGA LISTA (U)' : '  ·  RÁFAGA LISTA') : ''), x, 74);
+        ctx.fillText((Luchador.FORMAS[f.forma] || {}).nombre.toUpperCase() + (f.energia >= 100 ? (f === A ? '  ·  GOLPE FUERTE LISTO (U)' : '  ·  GOLPE FUERTE LISTO') : ''), x, 74);
         ctx.shadowBlur = 0;
       };
       barra(A, 30, 1); barra(B, W - 30, -1);
