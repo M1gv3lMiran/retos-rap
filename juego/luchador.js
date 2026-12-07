@@ -10,9 +10,10 @@
    y en la última el pelo se vuelve blanco.
    ===================================================================== */
 const Luchador = (() => {
-  const ESC = 3 / 4, K = ESC / .5;
+  const ESC = 3 / 4, TALLA = 1.15, K = ESC / .5 * TALLA;     // TALLA: se dibuja un poco más grande que el esqueleto
   const CONTORNO = '#140a10';
   const PIEL = ['#c07a56', '#efbd92', '#ffe0c0'], PIEL_ATRAS = ['#94583f', '#cc966f', '#e5b089'];
+  const VENDA = ['#a39a8a', '#e6dfcf', '#ffffff'];
   const BOTA = ['#15111b', '#2e2639', '#4f4462'], CINTO = ['#0c0a10', '#211a29', '#3d3349'];
   const METAL = ['#5a6374', '#9aa4b6', '#dfe5ee', '#ffffff'], ORO = ['#9a6a1c', '#e0aa30', '#ffe27a'], MADERA = ['#5a361b', '#8d5f33', '#c08d55'];
   const LUZ = [-.45, -.89];               // la luz viene de arriba a la izquierda
@@ -63,7 +64,7 @@ const Luchador = (() => {
   const OFF = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const contorno = (g, pts, col = CONTORNO) => relleno(g, pts, col, true);   // una pasada: el polígono engordado 1 px
   // perfil «selectivo»: cada pieza se contornea con una versión oscura de su propio color
-  const bordeDe = col => oscurecer(col, .42);
+  const bordeDe = col => oscurecer(col, .3);
   const pieza = (g, pts, col) => { contorno(g, pts, bordeDe(col)); relleno(g, pts, col); };
   function trazo(g, a, b, w, col) {
     const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2));
@@ -223,7 +224,7 @@ const Luchador = (() => {
     const F = FORMAS[f.forma || 0];
     const giro = -(f.facing) * (f.pose.rot || 0), cs = Math.cos(giro), sn = Math.sin(giro), ox = f.x * ESC, oy = f.y * ESC;
     const J = {};
-    for (const k in Jg) { const x = Jg[k][0] * ESC - ox, y = Jg[k][1] * ESC - oy; J[k] = [ox + x * cs - y * sn, oy + x * sn + y * cs]; }
+    for (const k in Jg) { const x = (Jg[k][0] * ESC - ox) * TALLA, y = (Jg[k][1] * ESC - oy) * TALLA; J[k] = [ox + x * cs - y * sn, oy + x * sn + y * cs]; }
     const gi = f.color || '#c8283c';
     const GI = [oscurecer(gi, .58), gi, oscurecer(gi, 1.28)], GI_ATRAS = [oscurecer(gi, .42), oscurecer(gi, .72), oscurecer(gi, .9)];
     const ac = rojizo(gi) ? '#2b3f8a' : '#c42a3c';
@@ -246,9 +247,9 @@ const Luchador = (() => {
     const T = (t, k) => [J.cadera[0] + U[0] * t + FW[0] * k * K, J.cadera[1] + U[1] * t + FW[1] * k * K];
     // marco de la cabeza: ARR hacia arriba, AD hacia donde mira (y positiva = arriba)
     const ARR = norm([J.cabeza[0] - J.cuello[0], J.cabeza[1] - J.cuello[1]]), AD = [-ARR[1] * dir, ARR[0] * dir];
-    const HS = 1.2 * K, cab = [J.cabeza[0] + ARR[0] * 2.2 * K, J.cabeza[1] + ARR[1] * 2.2 * K];
+    const HS = .9 * K, cab = [J.cabeza[0] + ARR[0] * 1.2 * K, J.cabeza[1] + ARR[1] * 1.2 * K];
     const H = (lx, ly) => [cab[0] + (AD[0] * lx + ARR[0] * ly) * HS, cab[1] + (AD[1] * lx + ARR[1] * ly) * HS];
-    const homF = T(.86, -.3), homB = T(.88, -1.6);
+    const homF = T(.86, -.6), homB = T(.88, -2.2);
 
     // capa, detrás de todo
     if (F.capa) {
@@ -260,9 +261,10 @@ const Luchador = (() => {
       relleno(g, [...pts, ...pts.slice().reverse().map(p => [p[0] + dir * 3 * K, p[1]])], forro[0]);
       for (let k = 2; k < 8; k += 2) trazo(g, pts[k], [pts[k][0] + dir * 4 * K, pts[k][1] + 7 * K], 1, forro[0]);
     }
-    // coleta atada detrás de la cabeza
-    const nudo = H(-5, 3.6), coleta = tira(nudo, dir, 6, reloj, vel, 0, 1.5);
-    linea(g, coleta, 5, oscurecer(F.pelo[0], .5)); linea(g, coleta, 3, F.pelo[1]); linea(g, coleta.slice(0, 4), 1, F.pelo[2]);
+    // colas del hachimaki (cinta de la frente)
+    const nudo = H(-5.4, 3.2);
+    const t1 = tira(nudo, dir, 9, reloj, vel, 0, .9), t2 = tira([nudo[0], nudo[1] + K], dir, 7, reloj, vel, 1.7, 1.5);
+    for (const t of [t2, t1]) { linea(g, t, 5, oscurecer(ACENTO[0], .45)); linea(g, t, 3, ACENTO[1]); linea(g, t.slice(0, 4), 1, ACENTO[2]); }
     // cola de la bufanda
     if (F.bufanda) {
       const t = tira(T(.98, -2.6), dir, 10, reloj, vel, .8, 1.5);
@@ -279,7 +281,7 @@ const Luchador = (() => {
       relleno(g, [L(-.1, -2.2), L(.6, -2.2), L(.6, 4.2), L(-.1, 4.4)], tabi[0]);
       relleno(g, [L(.6, -2.6), L(1.5, -2.6), L(1.5, 5.2), L(.6, 5)], ZORI);                          // suela de la sandalia
       trazo(g, L(-.6, 2.4), L(.4, 3.2), 1, ZORI);                                                    // tira
-      miembro(g, cad, rod, [6.2, 6.6, 6.2, 6], ropa);
+      miembro(g, cad, rod, [7, 7.4, 6.8, 6.2], ropa);
       const pe = miembro(g, rod, mitad(rod, pie, .8), [6, 6.8, 7.8, 8.8], ropa, { redondo: 0 });
       for (const k of [-.45, .15, .6]) trazo(g, pe.P(.12, k * .6), pe.P(1, k), 1, ropa[0]);         // pliegues de la hakama
       trazo(g, pe.P(.05, .9), pe.P(1, .95), 1, ropa[2]);
@@ -289,13 +291,16 @@ const Luchador = (() => {
     /* brazos: manga ancha de kimono, antebrazo y mano */
     const brazo = (hom, codo, mano, atras, conArma) => {
       const piel = atras ? PIEL_ATRAS : PIEL, ropa = atras ? GI_ATRAS : GI;
-      miembro(g, hom, codo, [3.8, 3.9, 3.4, 3], piel);
-      const an = miembro(g, codo, mano, [3.3, 3.3, 2.9, 2.5], piel);
+      const ar = miembro(g, hom, codo, [4.8, 5.2, 4.4, 3.6], piel);
+      if (!atras) trazo(g, ar.P(.3, ar.s * .3), ar.P(.6, ar.s * .3), 1, piel[2]);
+      const an = miembro(g, codo, mano, [4.2, 4.5, 3.7, 3], piel);
+      miembro(g, mitad(codo, mano, .55), mitad(codo, mano, .95), [3.9, 3.3], atras ? [VENDA[0], VENDA[0], VENDA[1]] : VENDA, { redondo: .05 });
+      { const vv = mitad(codo, mano, .55), vw = mitad(codo, mano, .95); for (const k of [.3, .65]) { const a = mitad(vv, vw, k); trazo(g, a, mitad(vv, vw, k + .12), 1, VENDA[0]); } }
       {
-        const A = mitad(hom, codo, -.15), B = mitad(codo, mano, .28), e = norm([B[0] - A[0], B[1] - A[1]]), q0 = [-e[1], e[0]], q = q0[1] < 0 ? [-q0[0], -q0[1]] : q0;
-        const caida = (3.5 + 5 * Math.abs(e[0])) * K;                          // con el brazo extendido la manga cuelga más
+        const A = mitad(hom, codo, -.15), B = mitad(hom, codo, .5), e = norm([B[0] - A[0], B[1] - A[1]]), q0 = [-e[1], e[0]], q = q0[1] < 0 ? [-q0[0], -q0[1]] : q0;
+        const caida = (1 + 2 * Math.abs(e[0])) * K;                          // con el brazo extendido la manga cuelga más
         const S = (p, k, y = 0) => [p[0] + q[0] * k * K, p[1] + q[1] * k * K + y];
-        const mg = [S(A, -3), S(B, -2.6), S(B, 2.8, caida * .55), S(mitad(A, B, .6), 3.2, caida), S(mitad(A, B, .2), 3.2, caida * .7), S(A, 3.2, K)];
+        const mg = [S(A, -3.6), S(B, -3.2), S(B, 3.4, caida * .55), S(mitad(A, B, .6), 3.8, caida), S(mitad(A, B, .2), 3.8, caida * .7), S(A, 3.8, K)];
         pieza(g, mg, ropa[1]);
         relleno(g, [S(B, .2, caida * .3), S(B, 2.8, caida * .55), S(mitad(A, B, .6), 3.2, caida), S(mitad(A, B, .2), 3.2, caida * .7), S(mitad(A, B, .35), 1, caida * .45)], ropa[0]);
         trazo(g, S(mitad(A, B, .12), -1.8), S(mitad(A, B, .85), -1.5), 1, ropa[2]);
@@ -325,8 +330,8 @@ const Luchador = (() => {
     brazo(homB, J.codoB, J.manoB, true, false);
 
     /* tronco: kimono estrecho y cruzado, camisa interior y pliegues */
-    pieza(g, [T(-.02, -4.4), T(.3, -4), T(.62, -4.3), T(.86, -4.7), T(.98, -3.4), T(1.03, -1), T(1.03, 1.8), T(.9, 3.9), T(.72, 4.2), T(.5, 3.6), T(.3, 3.5), T(-.02, 4)], GI[1]);
-    relleno(g, [T(-.02, -4.4), T(.3, -4), T(.62, -4.3), T(.86, -4.7), T(.98, -3.4), T(.9, -2.2), T(.6, -2.4), T(.25, -2.3), T(-.02, -2.4)], GI[0]);
+    pieza(g, [T(-.02, -4.2), T(.3, -3.8), T(.62, -4.6), T(.86, -5.4), T(.98, -4), T(1.03, -1), T(1.03, 2), T(.9, 4.6), T(.72, 4.8), T(.5, 3.8), T(.3, 3.4), T(-.02, 3.9)], GI[1]);
+    relleno(g, [T(-.02, -4.2), T(.3, -3.8), T(.62, -4.6), T(.86, -5.4), T(.98, -4), T(.9, -2.2), T(.6, -2.4), T(.25, -2.3), T(-.02, -2.4)], GI[0]);
     relleno(g, [T(.66, 1.6), T(.86, 2.8), T(.8, 3.8), T(.62, 3.4)], GI[2]);
     relleno(g, [T(1.03, -.4), T(1.03, 1.9), T(.84, 3.2), T(.62, 3.1)], CAMISA[1]);                     // camisa interior
     relleno(g, [T(1.03, .5), T(1.03, 1.6), T(.9, 2.3)], PIEL[1]);
@@ -400,7 +405,8 @@ const Luchador = (() => {
     relleno(g, [H(-5.4, 0), H(-4.4, -2.8), H(-2.4, -2.5), H(-2.5, 0)], P[0]);
     trazo(g, H(-2, 6.5), H(1.5, 7.1), 1, P[2]); trazo(g, H(-4.4, 3.4), H(-3.1, 5.5), 1, P[2]); trazo(g, H(-.4, 6.8), H(2.2, 6.6), 1, P[2]);
     relleno(g, [H(.4, 2.9), H(1.3, 3.2), H(.9, .4), H(.5, .6)], P[1]);                                  // patilla
-    if (F.peto) px(g, H(2.6, 3.4), ORO[2]);
+    miembro(g, H(-5.6, 3), H(4.6, 3.4), [1.7, 1.7], ACENTO, { redondo: .1 });
+    if (F.peto) px(g, H(2.6, 3.3), ORO[2]);
 
     // ojo, ceja y boca
     const parpadeo = ((reloj + (f.semilla || 0)) % 3.4) < .12;
@@ -437,7 +443,7 @@ const Luchador = (() => {
     const lo = retrato.lo || (retrato.lo = Object.assign(document.createElement('canvas'), { width: 144, height: 162 }));
     const g = lo.getContext('2d'); g.clearRect(0, 0, 144, 162);
     const f = datos.muneco;
-    f.x = 96; f.y = 208; f.yBase = 208; f.forma = datos.forma; f.color = datos.color; f.facing = 1; f.vx = 0;
+    f.x = 96; f.y = 212; f.yBase = 212; f.forma = datos.forma; f.color = datos.color; f.facing = 1; f.vx = 0;
     if (f.semilla === undefined) f.semilla = Math.random() * 3;
     Stick.animar(f, datos.dt || .016, reloj);
     dibujar(g, f, Stick.articulaciones(f), reloj);

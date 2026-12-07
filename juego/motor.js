@@ -23,7 +23,7 @@ const Stick = (() => {
     }, o);
   }
   function objetivo(f, reloj) {
-    const P = { lean: .05, agacha: Math.sin(reloj * 3) * 1.5, fa: [.75, 1.95], ba: [.4, 2.0], fl: [.32, .05], bl: [-.3, -.05], rot: 0 };
+    const P = { lean: .1, agacha: 4 + Math.sin(reloj * 3) * 1.5, fa: [.55, 2.25], ba: [.95, 2.6], fl: [.5, .1], bl: [-.42, -.02], rot: 0 };   // guardia de luchador
     const g = GOLPES[f.estado], t = f.t;
     const fase = g ? (t < g.pre * f.sf ? 0 : t < (g.pre + g.act) * f.sf ? 1 : 2) : -1;
     switch (f.estado) {
@@ -37,21 +37,21 @@ const Stick = (() => {
       case 'bloq': P.fa = [1.25, 2.95]; P.ba = [1.05, 2.75]; P.lean = -.06; P.agacha = 5; P.fl = [.45, .1]; P.bl = [-.4, -.1]; break;
       case 'dano': P.lean = -.4; P.fa = [-.5, -.3]; P.ba = [-.8, -.6]; P.fl = [.15, .05]; P.bl = [-.45, -.1]; break;
       case 'ko': P.rot = 1.45; P.lean = -.2; P.fa = [-1.6, -1.8]; P.ba = [-1.2, -1.3]; P.fl = [.15, .1]; P.bl = [-.2, -.25]; P.agacha = 0; break;
-      case 'victoria': P.fa = [2.9, 3.0]; P.ba = [.3, .1]; P.lean = -.05; break;
+      case 'victoria': P.fa = [2.95, 3.05]; P.ba = [.4, 2.3]; P.lean = -.05; P.agacha = 0; break;
       case 'puno':
         if (fase === 0) { P.fa = [.2, 1.7]; P.lean = -.05; }
-        else if (fase === 1) { P.fa = [1.57, 1.57]; P.lean = .25; P.ba = [.2, 1.4]; P.fl = [.55, .2]; }
+        else if (fase === 1) { P.fa = [1.57, 1.57]; P.lean = .3; P.ba = [-.45, .9]; P.fl = [.8, .3]; P.bl = [-.62, -.05]; P.agacha = 6; }
         else { P.fa = [1.2, 1.9]; P.lean = .12; }
         break;
       case 'patada':
         if (fase === 0) { P.fl = [1.1, -.3]; P.lean = -.15; P.fa = [1.0, 2.2]; }
-        else if (fase === 1) { P.fl = [1.6, 1.62]; P.bl = [-.15, -.05]; P.lean = -.32; P.fa = [-.3, .3]; P.ba = [1.6, 2.2]; }
+        else if (fase === 1) { P.fl = [2.0, 1.95]; P.bl = [-.12, -.05]; P.lean = -.5; P.fa = [-.7, .1]; P.ba = [1.3, 2.5]; }
         else { P.fl = [.8, .2]; P.lean = -.1; }
         if (!f.enSuelo) P.bl = [.6, -.6];
         break;
       case 'esp':
         if (fase === 0) { P.fa = [-.9, -.1]; P.ba = [-1.0, -.3]; P.agacha = 8; P.lean = -.1; P.fl = [.6, -.2]; P.bl = [-.6, -.3]; }
-        else { P.fa = [1.6, 1.58]; P.ba = [1.5, 1.52]; P.lean = .3; P.fl = [.7, .1]; P.bl = [-.75, -.4]; }
+        else { P.fa = [1.6, 1.58]; P.ba = [1.45, 1.5]; P.lean = .28; P.agacha = 9; P.fl = [.95, .3]; P.bl = [-.95, -.55]; }
         break;
     }
     return P;
