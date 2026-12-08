@@ -60,6 +60,8 @@ const Sprites = (() => {
     }
     switch (f.estado) {
       case 'bloq': return ['SHIELD', (f.choque || 0) > 0 ? 1 : 0];
+      case 'bloq_stun': return ['SHIELD', 1];
+      case 'agachado': return ['SHIELD', 0];             // provisional (fase 5: pose propia)
       case 'dano': return ['HURT', t < 7 ? 0 : 1];
       case 'ko': return ['DEAD', t < 13 ? 0 : t < 33 ? 1 : 2];
       case 'victoria': return ['SHIELD', 0];
@@ -71,11 +73,11 @@ const Sprites = (() => {
     const etapa = Math.min(D.etapas.length - 1, f.forma || 0);
     if (!lista(etapa)) return;
     const [nombre, i] = pose(f), fr = D.etapas[etapa].anim[nombre][i], P = f.px || PX;
-    const blanco = (f.flash || 0) > 0 && f.estado !== 'bloq';
+    const blanco = (f.flash || 0) > 0 && f.estado !== 'bloq' && f.estado !== 'bloq_stun';
     const img = hoja(etapa, f.color, blanco);
     const ox = f.x * ESC, base = (f.yBase || f.y) * ESC;
     let oy = f.y * ESC;
-    if (f.estado === 'andar') oy -= (Math.sin(reloj * 26) > 0 ? 1 : 0) * P;          // paso
+    if (f.estado === 'adelante' || f.estado === 'atras') oy -= (Math.sin(reloj * 26) > 0 ? 1 : 0) * P;          // paso
     else if (f.estado === 'quieto' && Math.sin(reloj * 3) > .3) oy += P * .5;       // respiración
 
     // sombra en el suelo
@@ -87,6 +89,9 @@ const Sprites = (() => {
     g.imageSmoothingEnabled = false;
     g.translate(Math.round(ox), Math.round(oy));
     if (f.facing < 0) g.scale(-1, 1);
+    // aplastado provisional desde los pies (fase 5 pondrá poses propias)
+    const aplasta = f.estado === 'agachado' ? .78 : f.estado === 'salto_ini' || f.estado === 'aterriza' ? .9 : 1;
+    if (aplasta !== 1) g.scale(1, aplasta);
     if (f.estado === 'esp') { g.shadowColor = '#ffb347'; g.shadowBlur = 24 + Math.sin(reloj * 6) * 4; }   // golpe fuerte
     g.drawImage(img, fr.x, fr.y, fr.w, fr.h, Math.round(-fr.ax * P), -fr.h * P, fr.w * P, fr.h * P);
     g.restore();

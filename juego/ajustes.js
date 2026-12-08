@@ -24,18 +24,13 @@ const AJUSTES = {
   CONTROL_AIRE: .08,             // cuánto se corrige la velocidad en el aire cada frame
   ROZAMIENTO: .86,               // se multiplica cada frame al frenar en el suelo (golpeado, atacando…)
 
-  /* --- golpes: frames de preparación (pre), activos (act) y recuperación (post) --- */
-  GOLPES: {
-    puno:   { pre: 4,  act: 5, post: 8,  alcance: 62,  altura: 85, dano: 7,  empuje: 3.3 },
-    patada: { pre: 9,  act: 6, post: 12, alcance: 82,  altura: 75, dano: 11, empuje: 5.3 },
-    esp:    { pre: 13, act: 8, post: 16, alcance: 104, altura: 85, dano: 22, empuje: 9.3, embestida: 10.7 },
-  },
+  /* --- golpes, estados y cajas de daño: en golpes.json (se cargan al abrir la página) --- */
+  GOLPES: {}, ESTADOS: {}, CUERPO: {},
   ALCANCE_MIN: 44,               // ningún golpe llega menos que esto (aunque la espada sea corta)
   REDUCCION_VELOCIDAD: .035,     // cada punto de velocidad acorta los golpes un 3,5 %
 
   /* --- recibir golpes --- */
   HITSTOP:   { normal: 4, fuerte: 8, bloqueo: 2 },   // frames congelados al impactar
-  ATURDIDO:  { normal: 16, fuerte: 33 },             // frames en hitstun
   DESTELLO: 5,                   // frames del destello blanco
   CHOQUE_BLOQUEO: 12,            // frames que se ve la pose de choque al bloquear
   DANO_BLOQUEADO: .18,           // fracción del daño que pasa al bloquear
@@ -75,6 +70,18 @@ function crearAzar(semilla) {
   azar.entre = (a, b) => a + azar() * (b - a);
   return azar;
 }
+
+/* Carga golpes.json y lo vuelca en AJUSTES (los mismos objetos, para que
+   quien ya los tenga referenciados vea los datos). AJUSTES.listo es la
+   promesa que hay que esperar antes de empezar un combate. */
+AJUSTES.listo = fetch(new URL('golpes.json', document.currentScript.src))
+  .then(r => { if (!r.ok) throw new Error('golpes.json: ' + r.status); return r.json(); })
+  .then(d => {
+    const limpio = o => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));
+    Object.assign(AJUSTES.GOLPES, limpio(d.golpes));
+    Object.assign(AJUSTES.ESTADOS, limpio(d.estados));
+    Object.assign(AJUSTES.CUERPO, limpio(d.cuerpo));
+  });
 
 /* Frames enteros de un golpe para un luchador: la velocidad los acorta,
    pero nunca baja de 1 frame por fase. */

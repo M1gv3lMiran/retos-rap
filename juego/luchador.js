@@ -139,7 +139,7 @@ const Luchador = (() => {
   /* ---------- armas ---------- */
   function arma(g, F, mano, d, f, reloj) {
     if (!F.arma) return null;
-    if (f.estado === 'quieto' || f.estado === 'andar' || f.estado === 'salto' || f.estado === 'bloq') d = norm([f.facing * .85, .45]);   // en guardia, la hoja baja hacia delante
+    if (['quieto', 'andar', 'adelante', 'atras', 'agachado', 'salto', 'bloq'].includes(f.estado)) d = norm([f.facing * .85, .45]);   // en guardia, la hoja baja hacia delante
     const P = k => [mano[0] + d[0] * k * K, mano[1] + d[1] * k * K], perp = [-d[1], d[0]];
     if (F.arma === 'baston') {
       miembro(g, P(-14), P(26), [2.4, 2.4, 2.4], MADERA, { redondo: .1 });

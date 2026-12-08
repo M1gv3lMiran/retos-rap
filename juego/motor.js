@@ -26,7 +26,7 @@ const Stick = (() => {
     const g = datosGolpe(f), t = f.t;
     const fase = g ? (t <= g.pre ? 0 : t <= g.pre + g.act ? 1 : 2) : -1;
     switch (f.estado) {
-      case 'andar': {
+      case 'andar': case 'adelante': case 'atras': {
         const ph = reloj * 13 * Math.sign(f.vx * f.facing || 1);
         P.fl = [.45 * Math.sin(ph), .45 * Math.sin(ph) - .25 - .25 * Math.max(0, Math.cos(ph))];
         P.bl = [-.45 * Math.sin(ph), -.45 * Math.sin(ph) - .25 - .25 * Math.max(0, -Math.cos(ph))];
@@ -86,7 +86,8 @@ const Motor = (() => {
 
   /* Opciones de prueba (no las usa el juego normal):
      o.sinBucle   → no arranca requestAnimationFrame; se avanza con api._avanzar(n)
-     o.entradaA   → función (tick) → {izq, der, salto, puno, patada, bloq, esp} que sustituye al teclado
+     o.entradaA   → función (tick) → {izq, der, salto, abajo, puno, patada, bloq, esp} que sustituye al teclado
+     o.entradaB   → lo mismo para el rival (sustituye a la IA)
      o.semillaLogica → semilla del azar de la lógica (daño, IA) */
   function combate(canvas, o) {
     const ctx = canvas.getContext('2d');
@@ -157,31 +158,48 @@ const Motor = (() => {
       if (r < .48) i.puno = true; else if (r < .8) i.patada = true; else if (r < .9) ia.retirada = seg(azar.entre(.2, .45)); else ia.bloqueo = seg(azar.entre(.2, .4));
     }
 
-    /* Decide qué hace f este tick a partir de su buffer de entradas.
-       Prioridad: especial > normal > movimiento (bloqueo, andar, saltar). */
-    function controlar(f) {
-      const E = f.ent, ahora = E.actual(), mant = ahora.mant, dir = ahora.dir;
-      if (f.estado === 'ko' || f.estado === 'dano' || GOLPES[f.estado]) return;   // ocupado: lo pulsado espera en el buffer
-      const atacar = n => { f.estado = n; f.t = 0; f.golpeo = false; };
-      // 1) especial: ↓↘→ + botón, o U, con la barra llena
-      if (f.energia >= 100) {
+    /* ===== Máquina de estados =====
+       quieto · adelante · atras · agachado · bloq        → libres: se puede actuar
+       salto_ini (despegue) → salto (aire) → aterriza     → fases del salto
+       puno · patada · esp                                → ataque (frame data en golpes.json)
+       dano (hitstun) · bloq_stun (blockstun) · ko · victoria
+       Todo cambio de estado pasa por cambiar(), que reinicia el contador f.t. */
+    const OCUPADO = new Set(['ko', 'dano', 'bloq_stun', 'salto_ini', 'aterriza', 'victoria']);
+    const cambiar = (f, e) => { f.estado = e; f.t = 0; };
+
+    // intenta empezar un ataque desde el buffer; `permitidos` limita (cancelaciones). Prioridad: especial > normal
+    function intentarAtaque(f, permitidos) {
+      const E = f.ent, vale = n => !permitidos || permitidos.includes(n);
+      const atacar = n => { cambiar(f, n); f.golpeo = false; if (f.enSuelo) f.vx = 0; return true; };
+      if (vale('esp') && f.energia >= 100) {
         const M = AJ.MOVIMIENTOS.esp, b = M.botones.find(k => E.hayBoton(k));
-        if (b && E.movimiento(M.secuencia, M.ventana, M.saltables)) { E.boton(b); E.consumir(); f.energia = 0; atacar('esp'); }
-        else if (E.boton('esp')) { f.energia = 0; atacar('esp'); }
+        if (b && E.movimiento(M.secuencia, M.ventana, M.saltables)) { E.boton(b); E.consumir(); f.energia = 0; return atacar('esp'); }
+        if (E.boton('esp')) { f.energia = 0; return atacar('esp'); }
       }
-      // 2) normales
-      if (!GOLPES[f.estado]) { if (E.boton('patada')) atacar('patada'); else if (E.boton('puno')) atacar('puno'); }
-      if (GOLPES[f.estado]) { if (f.enSuelo) f.vx = 0; return; }
-      // 3) movimiento: las direcciones solo cuentan mientras se mantienen
-      if (f.enSuelo && mant.bloq) { f.estado = 'bloq'; f.vx *= .5; return; }
-      if (f.estado === 'bloq') f.estado = 'quieto';
-      const x = dir % 3 === 0 ? 1 : dir % 3 === 1 ? -1 : 0;      // 6/9/3 adelante, 4/7/1 atrás
-      const vx = x * f.facing * f.vel;
-      if (f.enSuelo) {
-        f.vx = vx * (x < 0 ? AJ.FACTOR_ATRAS : 1);
-        f.estado = x ? 'andar' : 'quieto';
-        if (dir >= 7) { f.vy = AJ.SALTO_VY; f.enSuelo = false; f.estado = 'salto'; f.vx = vx; }   // 7/8/9: salto atrás/recto/adelante
-      } else f.vx = lerp(f.vx, vx, AJ.CONTROL_AIRE);
+      if (vale('patada') && E.boton('patada')) return atacar('patada');
+      if (vale('puno') && E.boton('puno')) return atacar('puno');
+      return false;
+    }
+
+    // decide qué hace f este tick a partir de su buffer. Prioridad: especial > normal > movimiento
+    function controlar(f) {
+      const ahora = f.ent.actual(), mant = ahora.mant, dir = ahora.dir;
+      if (OCUPADO.has(f.estado)) return;                 // lo pulsado espera en el buffer
+      const g = datosGolpe(f);
+      if (g) {                                           // atacando: solo se sale cancelando
+        const c = g.cancelar;
+        if (c && (!c.si_contacto || f.golpeo) && f.t > g.pre && f.t <= g.pre + g.act + c.tras_activo) intentarAtaque(f, c.a);
+        return;
+      }
+      if (intentarAtaque(f, null)) return;
+      const x = dir % 3 === 0 ? 1 : dir % 3 === 1 ? -1 : 0;   // 6/9/3 adelante, 4/7/1 atrás (numpad relativo)
+      if (!f.enSuelo) { f.vx = lerp(f.vx, x * f.facing * f.vel, AJ.CONTROL_AIRE); return; }
+      if (mant.bloq) { if (f.estado !== 'bloq') cambiar(f, 'bloq'); f.vx *= .5; return; }
+      if (dir <= 3) { if (f.estado !== 'agachado') cambiar(f, 'agachado'); f.vx = 0; return; }
+      if (dir >= 7) { cambiar(f, 'salto_ini'); f.vx = 0; return; }   // la dirección del salto se decide al despegar
+      const e = x > 0 ? 'adelante' : x < 0 ? 'atras' : 'quieto';
+      if (f.estado !== e) cambiar(f, e);
+      f.vx = x * f.facing * f.vel * (x < 0 ? AJ.FACTOR_ATRAS : 1);
     }
 
     /* --- golpes --- */
@@ -191,9 +209,9 @@ const Motor = (() => {
       impactos.push({ x, y, t: 0, c: blanco ? '#ffffff' : '#ffd23d', grande: n > 20 });
     }
     // recibe un golpe: el defensor decide si lo bloquea y cuánto le quita
-    function recibir(de, bruto, empuje, dir, especial, px, py, color) {
+    function recibir(de, bruto, empuje, dir, especial, px, py, color, aturde, bloqueo) {
       if (de.estado === 'ko' || fin) return 0;
-      const bloquea = de.estado === 'bloq' && dir * de.facing < 0;
+      const bloquea = (de.estado === 'bloq' || de.estado === 'bloq_stun') && dir * de.facing < 0;
       let d = bruto * (1 - de.def) * (bloquea ? AJ.DANO_BLOQUEADO : 1);
       if (!de.enSuelo && !bloquea) d *= 1.1;
       de.hp = Math.max(0, de.hp - d);
@@ -204,25 +222,39 @@ const Motor = (() => {
       temblor = Math.max(temblor, bloquea ? 3 : especial ? 16 : 7);
       if (!bloquea) de.flash = AJ.DESTELLO; else de.choque = AJ.CHOQUE_BLOQUEO;
       parada = Math.max(parada, bloquea ? AJ.HITSTOP.bloqueo : especial ? AJ.HITSTOP.fuerte : AJ.HITSTOP.normal);
-      if (de.hp <= 0) { de.estado = 'ko'; de.t = 0; de.vy = AJ.KO_VY; de.enSuelo = false; de.vx = dir * AJ.KO_VX; lento = AJ.CAMARA_LENTA_KO; }
-      else if (!bloquea) { de.estado = 'dano'; de.t = 0; de.aturde = especial ? AJ.ATURDIDO.fuerte : AJ.ATURDIDO.normal; if (especial) { de.vy = AJ.LANZA_VY; de.enSuelo = false; } }
+      if (de.hp <= 0) { cambiar(de, 'ko'); de.vy = AJ.KO_VY; de.enSuelo = false; de.vx = dir * AJ.KO_VX; lento = AJ.CAMARA_LENTA_KO; }
+      else if (bloquea) { cambiar(de, 'bloq_stun'); de.aturde = bloqueo; }                       // blockstun
+      else { cambiar(de, 'dano'); de.aturde = aturde; if (especial) { de.vy = AJ.LANZA_VY; de.enSuelo = false; } }   // hitstun
       return d;
     }
     function conecta(at, de, g, px, py, especial) {
       const v = AJ.VARIACION_DANO, bruto = g.dano * at.mult * azar.entre(1 - v, 1 + v), dir = at.facing;
       at.energia = Math.min(100, at.energia + bruto * 2.2);
       if (red && de === B) {                      // el rival calcula su propio daño; aquí solo efectos
-        red.enviar('g', { b: bruto, e: g.empuje, s: especial ? 1 : 0 });
+        red.enviar('g', { b: bruto, e: g.empuje, s: especial ? 1 : 0, a: g.aturde, k: g.bloqueo });
         chispazo(px, py, dir, at.color, especial ? 30 : 14, false);
         temblor = Math.max(temblor, especial ? 12 : 5);
         de.flash = AJ.DESTELLO; parada = Math.max(parada, especial ? AJ.HITSTOP.fuerte : AJ.HITSTOP.normal);
         return;
       }
-      recibir(de, bruto, g.empuje, dir, especial, px, py, at.color);
+      recibir(de, bruto, g.empuje, dir, especial, px, py, at.color, g.aturde, g.bloqueo);
       if (de.hp <= 0) acabar(at === A, 'K.O.');
     }
 
-    // un tick de física de un luchador (todo en frames: f.t +1, velocidades en px/frame)
+    // cajas en coordenadas del mundo {x0, x1, y0, y1} (también las usará la vista de depuración)
+    function cajaCuerpo(f) {
+      const C = AJ.CUERPO[f.estado === 'agachado' ? 'agachado' : f.enSuelo ? 'de_pie' : 'aire'];
+      return { x0: f.x - C.ancho, x1: f.x + C.ancho, y0: f.y - C.alto, y1: f.y + C.bajo };
+    }
+    function cajaGolpe(f, g) {
+      const alcance = Math.max(AJ.ALCANCE_MIN, g.alcance + f.alc), y = f.y - g.altura;
+      // de 6 px por delante del centro hasta el alcance menos medio cuerpo del rival
+      const a = f.x + f.facing * 6, b = f.x + f.facing * (alcance - AJ.CUERPO.de_pie.ancho);
+      return { x0: Math.min(a, b), x1: Math.max(a, b), y0: y - g.grosor / 2, y1: y + g.grosor / 2 };
+    }
+    const chocan = (p, q) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1;
+
+    // un tick de física y transiciones automáticas de un luchador (velocidades en px/frame)
     function fisica(f, otro, local) {
       f.t++;
       const g = datosGolpe(f);
@@ -230,28 +262,42 @@ const Motor = (() => {
         const activo = f.t > g.pre && f.t <= g.pre + g.act;
         if (f.estado === 'esp' && f.enSuelo && activo && !f.golpeo) f.vx = f.facing * g.embestida;   // embestida
         if (local && !f.golpeo && activo && otro.estado !== 'ko') {
-          // caja de golpe fija por golpe (alcance y altura en ajustes.js), sin depender del esqueleto
-          const alcance = Math.max(AJ.ALCANCE_MIN, g.alcance + f.alc);
-          const dx = (otro.x - f.x) * f.facing, py = f.y - g.altura, dy = Math.abs((otro.y - 60) - py);
-          if (dx > -10 && dx < alcance && dy < 70) {
+          const hb = cajaGolpe(f, g);
+          if (chocan(hb, cajaCuerpo(otro))) {
             f.golpeo = true;
-            const px = f.x + f.facing * Math.max(0, Math.min(dx - 12, alcance));   // la chispa sale en el cuerpo del rival
-            conecta(f, otro, g, px, py, f.estado === 'esp');
+            const px = f.facing > 0 ? Math.max(hb.x0, otro.x - 12) : Math.min(hb.x1, otro.x + 12);   // la chispa sale en el cuerpo del rival
+            conecta(f, otro, g, px, f.y - g.altura, f.estado === 'esp');
           }
         }
-        if (f.t >= g.total) { f.estado = f.enSuelo ? 'quieto' : 'salto'; f.lanzo = false; }
+        if (f.t >= g.total) cambiar(f, f.enSuelo ? 'quieto' : 'salto');
       }
-      if (f.estado === 'dano' && f.t > f.aturde) f.estado = f.enSuelo ? 'quieto' : 'salto';
+      switch (f.estado) {
+        case 'salto_ini':                                  // despegue: al acabar, salta hacia donde se mantenga
+          if (f.t > AJ.ESTADOS.salto_ini) {
+            const d = f.ent.actual().dir, x = d % 3 === 0 ? 1 : d % 3 === 1 ? -1 : 0;
+            cambiar(f, 'salto'); f.vy = AJ.SALTO_VY; f.enSuelo = false; f.vx = x * f.facing * f.vel;
+          }
+          break;
+        case 'aterriza': if (f.t >= AJ.ESTADOS.aterriza) cambiar(f, 'quieto'); break;
+        case 'dano': if (f.t > f.aturde) cambiar(f, f.enSuelo ? 'quieto' : 'salto'); break;
+        case 'bloq_stun': if (f.t >= f.aturde) cambiar(f, f.ent.actual().mant.bloq ? 'bloq' : 'quieto'); break;   // si sigue con L, sigue bloqueando sin hueco
+      }
       if (!f.enSuelo) f.vy += AJ.GRAVEDAD;
       f.x += f.vx; f.y += f.vy;
       if (f.y >= SUELO) {
         f.y = SUELO; f.vy = 0;
-        if (!f.enSuelo) { f.enSuelo = true; if (f.estado === 'salto') f.estado = 'quieto'; for (let k = 0; k < 6; k++) parts.push({ x: f.x + rnd(-14, 14), y: SUELO, vx: rnd(-120, 120), vy: rnd(-120, -20), vida: .3, c: '#c8b090' }); }
+        if (!f.enSuelo) {
+          f.enSuelo = true;
+          if (f.estado === 'salto' || GOLPES[f.estado]) { cambiar(f, 'aterriza'); f.vx = 0; }   // aterrizar corta el ataque aéreo
+          for (let k = 0; k < 6; k++) parts.push({ x: f.x + rnd(-14, 14), y: SUELO, vx: rnd(-120, 120), vy: rnd(-120, -20), vida: .3, c: '#c8b090' });
+        }
       }
-      if (f.enSuelo && (f.estado === 'dano' || f.estado === 'ko' || f.estado === 'bloq' || GOLPES[f.estado])) f.vx *= AJ.ROZAMIENTO;
+      if (f.enSuelo && !LIBRE_MOV.has(f.estado)) f.vx *= AJ.ROZAMIENTO;
       f.x = Math.max(AJ.BORDE, Math.min(W - AJ.BORDE, f.x));
-      if (f.estado !== 'ko' && !GOLPES[f.estado] && f.estado !== 'dano' && f.estado !== 'victoria') f.facing = otro.x >= f.x ? 1 : -1;
+      if (GIRA.has(f.estado)) f.facing = otro.x >= f.x ? 1 : -1;
     }
+    const LIBRE_MOV = new Set(['quieto', 'adelante', 'atras', 'salto']);              // sin rozamiento extra
+    const GIRA = new Set(['quieto', 'adelante', 'atras', 'agachado', 'bloq', 'salto', 'salto_ini', 'aterriza']);   // se giran hacia el rival
 
     // ráfagas de energía (r.vx en px/frame, r.vida en frames)
     function mover_rafagas() {
@@ -271,7 +317,7 @@ const Motor = (() => {
     function acabar(gana, como) {
       if (fin) return;
       fin = { t: 0, gana, como };
-      (gana ? A : B).estado = 'victoria'; (gana ? A : B).t = 0;
+      cambiar(gana ? A : B, 'victoria');
     }
 
     /* --- red --- */
@@ -288,7 +334,7 @@ const Motor = (() => {
         if (tipo === 'e') remoto = d;
         else if (tipo === 'g') {
           const dir = A.x >= B.x ? 1 : -1;
-          recibir(A, d.b, d.e, dir, !!d.s, A.x - dir * 10, A.y - 70, B.color);
+          recibir(A, d.b, d.e, dir, !!d.s, A.x - dir * 10, A.y - 70, B.color, d.a || 16, d.k || 10);
           if (A.hp <= 0) { red.enviar('ko', {}); acabar(false, 'K.O.'); }
         } else if (tipo === 'ko') { if (B.hp > 0) B.hp = 0; if (B.estado !== 'ko') B.t = 0; B.estado = 'ko'; acabar(true, 'K.O.'); }
         else if (tipo === 'salir') { acabar(true, 'ABANDONO'); }
@@ -298,10 +344,10 @@ const Motor = (() => {
     /* --- un tick de lógica: 1/60 s fijo, sin dt --- */
     function paso() {
       tick++;
-      if (o.entradaA) {                          // entrada grabada/simulada (pruebas)
-        const e = o.entradaA(tick) || {};
-        for (const k of ['izq', 'der', 'salto', 'abajo', 'puno', 'patada', 'bloq', 'esp']) A.inp[k] = !!e[k];
-      }
+      // entrada grabada/simulada (pruebas): sustituye al teclado (A) o a la IA (B)
+      const simular = (f, fn) => { const e = fn(tick) || {}; for (const k of ['izq', 'der', 'salto', 'abajo', 'puno', 'patada', 'bloq', 'esp']) f.inp[k] = !!e[k]; };
+      if (o.entradaA) simular(A, o.entradaA);
+      if (o.entradaB) simular(B, o.entradaB);
       // el buffer apunta también durante el hitstop (esos frames no gastan la ventana de los botones)
       A.ent.registrar(tick, A.inp, A.facing, parada > 0);
       for (const f of [A, B]) { if (f.flash > 0) f.flash--; if (f.choque > 0) f.choque--; }
@@ -317,8 +363,8 @@ const Motor = (() => {
       else if (!fin) {
         if (--tiempo <= 0) { tiempo = 0; acabar(A.hp / A.hpMax >= B.hp / B.hpMax, 'TIEMPO'); }
         controlar(A);
-        if (!red) { pensar(); B.ent.registrar(tick, B.inp, B.facing, false); controlar(B); }
-      } else { A.inp = {}; B.inp = {}; for (const f of [A, B]) if (f.estado === 'andar' || f.estado === 'bloq') { f.estado = 'quieto'; f.vx = 0; } }
+        if (!red) { if (!o.entradaB) pensar(); B.ent.registrar(tick, B.inp, B.facing, false); controlar(B); }
+      } else { A.inp = {}; B.inp = {}; for (const f of [A, B]) if (['adelante', 'atras', 'agachado', 'bloq'].includes(f.estado)) { cambiar(f, 'quieto'); f.vx = 0; } }
       fisica(A, B, true);
       if (red) { aplicarRemoto(); fisica(B, A, false); } else fisica(B, A, true);
       mover_rafagas();
@@ -461,6 +507,7 @@ const Motor = (() => {
         tactil.forEach(b => { b.removeEventListener('pointerdown', tOn); b.removeEventListener('pointerup', tOff); b.removeEventListener('pointerleave', tOff); b.removeEventListener('pointercancel', tOff); });
       },
       _estado: () => ({ A, B, fin, tiempo, tick, ticksJuego }),
+      _cajas: f => ({ cuerpo: cajaCuerpo(f), golpe: datosGolpe(f) ? cajaGolpe(f, datosGolpe(f)) : null }),
       // pruebas: avanza n ticks de lógica sin dibujar (el escenario se da por construido)
       _avanzar(n) { construir = esc.DUR; for (let i = 0; i < n; i++) paso(); },
     });

@@ -133,9 +133,11 @@
     if (salaActual) { salaActual.enviar('salir', {}); salaActual.salir(); salaActual = null; }
     $('#combate').hidden = true; document.body.style.overflow = '';
   }
-  function pelearIA(rival, op) {
+  async function pelearIA(rival, op) {
     ultimo = { rival, op };
-    abrirCombate(); combate && combate.parar();
+    abrirCombate(); combate && combate.parar(); combate = null;
+    await AJUSTES.listo;                           // frame data de golpes.json
+    if ($('#combate').hidden) return;
     combate = Motor.combate($('#arena'), {
       jugador: yoLuchador(), rival, listo: rival.listo ?? op.listo, titulo: op.titulo,
       alTerminar: (gana, txt) => terminar(gana, txt, op),
@@ -171,10 +173,12 @@
   $('#btn-salir').onclick = () => { if ($('#fin').hidden && ultimo && ultimo.op.torneo) torneo = null; cerrarCombate(); pintarTodo(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#combate').hidden) $('#btn-salir').click(); });
 
-  function pelearOnline(sala) {
+  async function pelearOnline(sala) {
     salaActual = sala; ultimo = null;
     const r = sala.rival;
-    abrirCombate(); combate && combate.parar();
+    abrirCombate(); combate && combate.parar(); combate = null;
+    await AJUSTES.listo;
+    if ($('#combate').hidden) return;
     combate = Motor.combate($('#arena'), {
       modo: 'red', red: { enviar: (t, d) => sala.enviar(t, d) },
       jugador: yoLuchador(), rival: { nombre: r.usuario, color: r.color, stats: r.stats, forma: r.forma },

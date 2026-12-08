@@ -1,0 +1,47 @@
+{
+  "_nota": "Frame data del combate. Todo en frames de 1/60 s y píxeles del mundo (960x480). Las fases pre/act/post se acortan con la velocidad del luchador (ajustes.js: REDUCCION_VELOCIDAD).",
+  "_campos": {
+    "pre": "frames de arranque (startup) antes de que el golpe pueda dar",
+    "act": "frames activos: la caja de golpe existe",
+    "post": "frames de recuperación",
+    "alcance": "hasta dónde llega la caja de golpe desde el centro del luchador (se suma el largo de la espada de la etapa)",
+    "altura": "a qué altura sobre los pies va la caja de golpe",
+    "grosor": "alto de la caja de golpe",
+    "dano": "daño base (se multiplica por la fuerza)",
+    "empuje": "px/frame con los que sale despedido el rival",
+    "aturde": "frames de hitstun del rival si le da",
+    "bloqueo": "frames de blockstun del rival si lo bloquea",
+    "cancelar": "ventana de cancelación: desde el primer frame activo hasta 'tras_activo' frames después del último; 'a' = golpes a los que se puede cancelar; 'si_contacto' = solo si ha tocado (golpe o bloqueo)"
+  },
+  "golpes": {
+    "puno": {
+      "pre": 4, "act": 5, "post": 8,
+      "alcance": 62, "altura": 85, "grosor": 8,
+      "dano": 7, "empuje": 3.3, "aturde": 16, "bloqueo": 10,
+      "cancelar": { "tras_activo": 6, "si_contacto": true, "a": ["patada", "esp"] }
+    },
+    "patada": {
+      "pre": 9, "act": 6, "post": 12,
+      "alcance": 82, "altura": 75, "grosor": 8,
+      "dano": 11, "empuje": 5.3, "aturde": 16, "bloqueo": 12,
+      "cancelar": { "tras_activo": 5, "si_contacto": true, "a": ["esp"] }
+    },
+    "esp": {
+      "pre": 13, "act": 8, "post": 16,
+      "alcance": 104, "altura": 85, "grosor": 8,
+      "dano": 22, "empuje": 9.3, "aturde": 33, "bloqueo": 16,
+      "embestida": 10.7
+    }
+  },
+  "estados": {
+    "_nota": "frames fijos de estados que no son golpes",
+    "salto_ini": 4,
+    "aterriza": 4
+  },
+  "cuerpo": {
+    "_nota": "cajas de daño (hurtbox) por postura: 'ancho' a cada lado del centro, 'alto' por encima de los pies, 'bajo' por debajo",
+    "de_pie":   { "ancho": 16, "alto": 130, "bajo": 10 },
+    "agachado": { "ancho": 18, "alto": 80,  "bajo": 10 },
+    "aire":     { "ancho": 16, "alto": 130, "bajo": 10 }
+  }
+}
