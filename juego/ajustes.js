@@ -26,7 +26,10 @@ const AJUSTES = {
 
   /* --- golpes, estados y cajas de daño: en golpes.json (se cargan al abrir la página) --- */
   GOLPES: {}, ESTADOS: {}, CUERPO: {},
-  ALCANCE_MIN: 44,               // ningún golpe llega menos que esto (aunque la espada sea corta)
+  ALCANCE_MIN: 44,               // solo para la caja de respaldo (si un fotograma no trae caja de golpe)
+  PX_SPRITE: 2,                  // px del mundo por píxel de sprite (las cajas de golpe salen del sprite)
+  GOLPE_ALTO_MIN: 10,            // una estocada muy fina se engorda hasta este alto (px del mundo)
+  IA_DISTANCIA: 100,             // la CPU ataca si está a menos de esto (sus espadas llegan más lejos)
   REDUCCION_VELOCIDAD: .035,     // cada punto de velocidad acorta los golpes un 3,5 %
 
   /* --- recibir golpes --- */
@@ -82,7 +85,7 @@ function crearAzar(semilla) {
 /* Carga golpes.json y lo vuelca en AJUSTES (los mismos objetos, para que
    quien ya los tenga referenciados vea los datos). AJUSTES.listo es la
    promesa que hay que esperar antes de empezar un combate. */
-AJUSTES.listo = fetch(new URL('golpes.json?v=6', document.currentScript.src))
+AJUSTES.listo = fetch(new URL('golpes.json?v=7', document.currentScript.src))
   .then(r => { if (!r.ok) throw new Error('golpes.json: ' + r.status); return r.json(); })
   .then(d => {
     const limpio = o => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));

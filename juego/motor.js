@@ -151,10 +151,10 @@ const Motor = (() => {
       i.bloq = ia.bloqueo > 0; i.izq = i.der = false;
       if (i.bloq) return;
       if (ia.retirada > 0) { i[huye] = true; return; }
-      if (ia.espera > 0) { if (dist > 75) i[haciaA] = true; return; }
+      if (ia.espera > 0) { if (dist > AJ.IA_DISTANCIA - 10) i[haciaA] = true; return; }
       ia.espera = seg(azar.entre(.14, .45)) * (1.2 - .6 * listo) * B.sf;
       if (B.energia >= 100 && azar() < .6) { i.esp = true; return; }
-      if (dist > 82) { i[haciaA] = true; if (azar() < .06 + .1 * listo) i.salto = true; return; }
+      if (dist > AJ.IA_DISTANCIA) { i[haciaA] = true; if (azar() < .06 + .1 * listo) i.salto = true; return; }
       const r = azar();
       if (r < .48) i.puno = true; else if (r < .8) i.patada = true; else if (r < .9) ia.retirada = seg(azar.entre(.2, .45)); else ia.bloqueo = seg(azar.entre(.2, .4));
     }
@@ -195,7 +195,7 @@ const Motor = (() => {
       if (intentarAtaque(f, null)) return;
       const x = dir % 3 === 0 ? 1 : dir % 3 === 1 ? -1 : 0;   // 6/9/3 adelante, 4/7/1 atrás (numpad relativo)
       if (!f.enSuelo) { f.vx = lerp(f.vx, x * f.facing * f.vel, AJ.CONTROL_AIRE); return; }
-      if (mant.bloq) { if (f.estado !== 'bloq') cambiar(f, 'bloq'); f.vx *= .5; return; }
+      if (mant.bloq) { if (f.estado !== 'bloq') cambiar(f, 'bloq'); f.bajo = dir <= 3; f.vx *= .5; return; }   // L+abajo: bloqueo agachado
       if (dir <= 3) { if (f.estado !== 'agachado') cambiar(f, 'agachado'); f.vx = 0; return; }
       if (dir >= 7) { cambiar(f, 'salto_ini'); f.vx = 0; return; }   // la dirección del salto se decide al despegar
       const e = x > 0 ? 'adelante' : x < 0 ? 'atras' : 'quieto';
@@ -232,7 +232,7 @@ const Motor = (() => {
       if (!bloquea) {
         de.flash = AJ.DESTELLO;
         // reacción según dónde da y con qué fuerza (la dibuja sprites.js)
-        de.reaccion = { zona: de.estado === 'agachado' ? 'baja' : g.zona, k: AJ.REACCION[g.fuerza] || 1 };
+        de.reaccion = { zona: de.estado === 'agachado' || ((de.estado === 'bloq' || de.estado === 'bloq_stun') && de.bajo) ? 'baja' : g.zona, k: AJ.REACCION[g.fuerza] || 1 };
       } else de.choque = AJ.CHOQUE_BLOQUEO;
       if (de.hp <= 0) { cambiar(de, 'ko'); de.vy = AJ.KO_VY; de.enSuelo = false; de.vx = dir * AJ.KO_VX; lento = AJ.CAMARA_LENTA_KO; if (AJ.TEMBLOR_PANTALLA) temblor = AJ.TEMBLOR_PX * 1.3; }
       else if (bloquea) { cambiar(de, 'bloq_stun'); de.aturde = g.bloqueo; }                       // blockstun
@@ -254,10 +254,23 @@ const Motor = (() => {
 
     // cajas en coordenadas del mundo {x0, x1, y0, y1} (también las usará la vista de depuración)
     function cajaCuerpo(f) {
-      const C = AJ.CUERPO[f.estado === 'agachado' ? 'agachado' : f.enSuelo ? 'de_pie' : 'aire'];
+      const bajo = f.estado === 'agachado' || ((f.estado === 'bloq' || f.estado === 'bloq_stun') && f.bajo);
+      const C = AJ.CUERPO[bajo ? 'agachado' : f.enSuelo ? 'de_pie' : 'aire'];
       return { x0: f.x - C.ancho, x1: f.x + C.ancho, y0: f.y - C.alto, y1: f.y + C.bajo };
     }
+    /* Caja de golpe = lo que el sprite dibuja por delante del cuerpo en ese fotograma
+       (hoja, arco del tajo, líneas de velocidad), calculada al generar las hojas.
+       Si la espada toca la caja de daño del rival, da (salvo que bloquee). */
     function cajaGolpe(f, g) {
+      const fr = typeof Sprites !== 'undefined' && Sprites.fotograma(f);
+      if (fr && fr.golpe) {
+        const E = AJ.PX_SPRITE, dx = Sprites.avance(f), oy = fr.oy || 0;
+        const a = f.x + f.facing * (fr.golpe[0] + dx) * E, b = f.x + f.facing * (fr.golpe[1] + dx) * E;
+        let y0 = f.y - (fr.golpe[3] + oy) * E, y1 = f.y - (fr.golpe[2] + oy) * E;
+        if (y1 - y0 < AJ.GOLPE_ALTO_MIN) { const c = (y0 + y1) / 2; y0 = c - AJ.GOLPE_ALTO_MIN / 2; y1 = c + AJ.GOLPE_ALTO_MIN / 2; }
+        return { x0: Math.min(a, b), x1: Math.max(a, b), y0, y1 };
+      }
+      // respaldo (sin datos de sprite): caja fija de golpes.json
       const alcance = Math.max(AJ.ALCANCE_MIN, g.alcance + f.alc), y = f.y - g.altura;
       // de 6 px por delante del centro hasta el alcance menos medio cuerpo del rival
       const a = f.x + f.facing * 6, b = f.x + f.facing * (alcance - AJ.CUERPO.de_pie.ancho);

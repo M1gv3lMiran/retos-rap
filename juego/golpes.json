@@ -4,7 +4,7 @@
     "pre": "frames de arranque (startup) antes de que el golpe pueda dar",
     "act": "frames activos: la caja de golpe existe",
     "post": "frames de recuperación",
-    "alcance": "hasta dónde llega la caja de golpe desde el centro del luchador (se suma el largo de la espada de la etapa)",
+    "alcance": "SOLO RESPALDO: la caja de golpe real sale del sprite (hasta donde llega la espada o el arco en cada fotograma, ver sprites-samurai.js)",
     "altura": "a qué altura sobre los pies va la caja de golpe",
     "grosor": "alto de la caja de golpe",
     "dano": "daño base (se multiplica por la fuerza)",

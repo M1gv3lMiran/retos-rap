@@ -16,7 +16,7 @@ const Sprites = (() => {
   // carga de las hojas
   const hojas = D.etapas.map(e => {
     const img = new Image();
-    img.src = e.src;
+    img.src = e.src + '?v=7';   // versión: que el navegador no use hojas viejas
     return img;
   });
   const lista = i => hojas[i] && hojas[i].complete && hojas[i].naturalWidth > 0;
@@ -68,7 +68,7 @@ const Sprites = (() => {
   // fotograma de una lista repartida a partes iguales en n frames (t de 1 a n)
   const reparto = (lista, t, n) => lista[Math.min(lista.length - 1, Math.floor((Math.max(1, t) - 1) / Math.max(1, n) * lista.length))];
 
-  // estado del combate → [animación, fotograma]
+  // estado del combate → [animación, fotograma]. Todo sale de (estado, f.t): sin mezclas
   function pose(f) {
     const G = datosGolpe(f), t = f.t || 0;                   // f.t: frames de lógica en este estado
     if (G) {
@@ -77,18 +77,40 @@ const Sprites = (() => {
       if (t <= G.pre + G.act) return [A.hoja, reparto(A.act, t - G.pre, G.act)];
       return [A.hoja, reparto(A.post, t - G.pre - G.act, G.post)];
     }
+    const ciclo = (n, cada) => Math.floor(t / cada) % n;
     switch (f.estado) {
-      case 'bloq': return ['SHIELD', (f.choque || 0) > 0 ? 1 : 0];
-      case 'bloq_stun': return ['SHIELD', 1];             // pose de choque con su arco
-      case 'agachado': case 'salto_ini': case 'aterriza': return ['SHIELD', 0];   // postura baja
-      case 'dano': {                                     // golpe a la cabeza: primero echado atrás; al cuerpo: doblado
+      case 'quieto': return ['IDLE', ciclo(4, 12)];                          // respira
+      case 'adelante': return ['WALK', ciclo(6, 6)];                         // paso de 6 fotogramas
+      case 'atras': return ['WALK', 5 - ciclo(6, 7)];                        // el mismo paso al revés, algo más lento
+      case 'agachado': return ['CROUCH', t < 3 ? 0 : 1];                     // baja en dos tiempos
+      case 'salto_ini': return ['CROUCH', 0];                                // carga el salto
+      case 'aterriza': return ['CROUCH', t < 2 ? 1 : 0];                     // amortigua y se levanta
+      case 'salto': { const vy = f.vy || 0; return ['JUMP', vy < -4 ? 0 : vy < 4 ? 1 : 2]; }   // sube recogido · vértice · cae
+      case 'bloq': return [f.bajo ? 'CROUCH BLOCK' : 'SHIELD', (f.choque || 0) > 0 ? 1 : 0];
+      case 'bloq_stun': return [f.bajo ? 'CROUCH BLOCK' : 'SHIELD', 1];    // pose de choque con su arco
+      case 'dano': {                                     // cabeza: echado atrás; cuerpo: doblado; agachado: golpeado abajo
         const z = f.reaccion && f.reaccion.zona;
+        if (z === 'baja') return ['HURT LOW', 0];
         return ['HURT', z === 'alta' ? (t < 7 ? 0 : 1) : 1];
       }
       case 'ko': return ['DEAD', t < 13 ? 0 : t < 33 || !f.enSuelo ? 1 : 2];   // no se tumba hasta tocar el suelo
-      case 'victoria': return ['SHIELD', 0];
-      default: return ['ATTACK 2', 0];
+      case 'victoria': return ['VICTORY', ciclo(2, 20)];
+      default: return ['IDLE', 0];
     }
+  }
+  // datos del fotograma que toca (recorte, apoyo, caja de golpe); los usa también el motor
+  function fotograma(f) {
+    const e = D.etapas[Math.min(D.etapas.length - 1, f.forma || 0)], [n, i] = pose(f);
+    return (e.anim[n] || e.anim['IDLE'])[i];
+  }
+  // avance en arco del golpe, en px de sprite (el motor lo suma a la caja de golpe para que coincida con lo que se ve)
+  function avance(f) {
+    const G = datosGolpe(f);
+    if (!G) return 0;
+    const t = f.t || 0, a = t - G.pre;
+    if (t <= G.pre) return -1.5 * t / G.pre;
+    if (a <= G.act) return 3 * Math.sin(a / G.act * Math.PI * .5);
+    return 3 * Math.max(0, 1 - (a - G.act) / G.post);
   }
 
   /* Arcos de movimiento: estiramiento, giro y desplazamiento que siguen la
@@ -96,9 +118,6 @@ const Sprites = (() => {
   function arco(g, f, P) {
     const vx = (f.vx || 0) * (f.facing || 1), vy = f.vy || 0;
     switch (f.estado) {
-      case 'agachado': g.scale(1.04, .86); break;
-      case 'salto_ini': { const k = Math.min(1, (f.t || 0) / 4); g.scale(1 + .08 * k, 1 - .16 * k); break; }   // carga el salto
-      case 'aterriza': { const k = Math.max(0, 1 - (f.t || 0) / 4); g.scale(1 + .1 * k, 1 - .2 * k); break; }  // amortigua la caída
       case 'salto': {
         // estirado al subir rápido, recogido en el vértice, inclinado hacia donde avanza
         const s = Math.max(-1, Math.min(1, -vy / 13));
@@ -110,11 +129,9 @@ const Sprites = (() => {
       default: {
         const G = datosGolpe(f);
         if (!G) break;
-        const t = f.t || 0, a = t - G.pre;
         // arranque: se recoge un poco atrás; activos: se lanza adelante bajando (arco); recuperación: vuelve
-        if (t <= G.pre) g.translate(-1.5 * P * t / G.pre, 0);
-        else if (a <= G.act) { const k = a / G.act; g.translate(3 * P * Math.sin(k * Math.PI * .5), P * Math.sin(k * Math.PI) * .8); }
-        else g.translate(3 * P * Math.max(0, 1 - (a - G.act) / G.post), 0);
+        const a = (f.t || 0) - G.pre, baja = a > 0 && a <= G.act ? Math.sin(a / G.act * Math.PI) * .8 : 0;
+        g.translate(avance(f) * P, baja * P);
       }
     }
   }
@@ -142,8 +159,7 @@ const Sprites = (() => {
     const img = hoja(etapa, f.color, blanco);
     const ox = f.x * ESC, base = (f.yBase || f.y) * ESC;
     let oy = f.y * ESC;
-    if (f.estado === 'adelante' || f.estado === 'atras') oy -= (Math.sin(reloj * 26) > 0 ? 1 : 0) * P;          // paso
-    else if (f.estado === 'quieto' && Math.sin(reloj * 3) > .3) oy += P * .5;       // respiración
+    oy -= (fr.oy || 0) * P;                       // fotogramas con las piernas recogidas: el tronco no baja
 
     // sombra en el suelo
     const tumbado = nombre === 'DEAD' && i === 2;
@@ -166,5 +182,5 @@ const Sprites = (() => {
     g.restore();
   }
 
-  return { dibujar, pose, PX, lista };
+  return { dibujar, pose, fotograma, avance, PX, lista };
 })();
