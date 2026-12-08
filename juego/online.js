@@ -80,7 +80,7 @@ const Online = (() => {
   // datos del luchador que viajan en la presencia de la sala
   function misDatos() {
     const p = Datos.perfil();
-    return { usuario: p.usuario, color: p.color, stats: Datos.statsDe(p), forma: Luchador.forma(p.puntos) };
+    return { usuario: p.usuario, color: p.color, stats: Datos.statsDe(p), forma: Luchador.forma(Datos.statsDe(p)) };
   }
 
   /* invitar a un amigo: devuelve la sala cuando entra (o error si rechaza / cancelo) */

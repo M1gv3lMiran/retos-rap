@@ -7,19 +7,21 @@
   const S0 = { fuerza: 0, vida: 0, velocidad: 0, defensa: 0 };
   const st = (f, v, ve, d) => ({ fuerza: f, vida: v, velocidad: ve, defensa: d });
   const PRACTICA = [
-    { nombre: 'novato', color: '#7a8a9a', stats: S0, forma: 0, listo: .05 },
-    { nombre: 'sombra', color: '#4a2a7a', stats: st(2, 1, 3, 1), forma: 1 },
-    { nombre: 'kraken', color: '#1f5fa8', stats: st(3, 4, 1, 3), forma: 2 },
-    { nombre: 'viper', color: '#1f7a4a', stats: st(5, 2, 5, 2), forma: 4 },
-    { nombre: 'titan', color: '#7a4a1a', stats: st(7, 7, 3, 6), forma: 5 },
+    { nombre: 'novato', color: '#7a8a9a', stats: S0, listo: .05 },
+    { nombre: 'sombra', color: '#4a2a7a', stats: st(2, 1, 3, 1) },
+    { nombre: 'kraken', color: '#1f5fa8', stats: st(3, 4, 1, 3) },
+    { nombre: 'viper', color: '#1f7a4a', stats: st(5, 2, 5, 2) },
+    { nombre: 'titan', color: '#7a4a1a', stats: st(7, 7, 3, 6) },
   ];
   const TORNEO = [
-    { ronda: 'Primera ronda', nombre: 'pip', color: '#8a9a7a', stats: S0, forma: 0, listo: .02 },
-    { ronda: 'Semifinal', nombre: 'brasa', color: '#a8401c', stats: st(1, 0, 1, 0), forma: 0, listo: .12 },
-    { ronda: 'Final', nombre: 'granito', color: '#5a5a6a', stats: st(1, 2, 1, 1), forma: 1, listo: .25 },
+    { ronda: 'Primera ronda', nombre: 'pip', color: '#8a9a7a', stats: S0, listo: .02 },
+    { ronda: 'Semifinal', nombre: 'brasa', color: '#a8401c', stats: st(1, 0, 1, 0), listo: .12 },
+    { ronda: 'Final', nombre: 'granito', color: '#5a5a6a', stats: st(1, 2, 1, 1), listo: .25 },
   ];
   const nivelDe = s => 1 + s.fuerza + s.vida + s.velocidad + s.defensa;
-  const formaDe = p => Luchador.forma(p.puntos);
+  // los rivales también lucen la etapa que les dan sus habilidades
+  for (const r of [...PRACTICA, ...TORNEO]) r.forma = Luchador.forma(r.stats);
+  const formaDe = p => Luchador.forma(Datos.statsDe(p));   // el aspecto sale de las habilidades
   const yoLuchador = () => { const p = Datos.perfil(); return { nombre: p.usuario, color: p.color, stats: Datos.statsDe(p), forma: formaDe(p) }; };
 
   /* ---------------- pestañas ---------------- */
@@ -65,8 +67,9 @@
     const p = Datos.perfil(), fi = formaDe(p), F = Luchador.FORMAS[fi], sig = Luchador.FORMAS[fi + 1];
     $('#pf-nombre').textContent = p.usuario;
     $('#pf-forma').textContent = 'Etapa: ' + F.nombre;
-    $('#pf-prog').style.width = sig ? Math.round((p.puntos - F.desde) / (sig.desde - F.desde) * 100) + '%' : '100%';
-    $('#pf-sig').textContent = sig ? `${sig.desde - p.puntos} pts para «${sig.nombre}» (resuelve ${Math.ceil((sig.desde - p.puntos) / 100)} flag${sig.desde - p.puntos > 100 ? 's' : ''} más)` : 'Has alcanzado la forma definitiva.';
+    const n = nivelDe(Datos.statsDe(p)), falta = sig ? sig.nivel - n : 0;
+    $('#pf-prog').style.width = sig ? Math.round((n - F.nivel) / (sig.nivel - F.nivel) * 100) + '%' : '100%';
+    $('#pf-sig').textContent = sig ? `${falta} nivel${falta > 1 ? 'es' : ''} de habilidad para «${sig.nombre}» (mejora habilidades en la pestaña Luchador)` : 'Has alcanzado la forma definitiva.';
     $('#pf-cifras').innerHTML = cifras(p);
     pintarInsignias($('#pf-insignias'), p);
   }
@@ -85,7 +88,7 @@
     $('#colores').innerHTML = COLORES.map(c => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c === p.color}"></button>`).join('');
     if (!formasHechas) {
       formasHechas = true;
-      $('#formas').innerHTML = Luchador.FORMAS.map((F, i) => `<div class="forma" data-i="${i}"><canvas width="384" height="432" data-fase="${i}"></canvas><b>${esc(F.nombre)}</b><small>${F.desde} pts</small></div>`).join('');
+      $('#formas').innerHTML = Luchador.FORMAS.map((F, i) => `<div class="forma" data-i="${i}"><canvas width="384" height="432" data-fase="${i}"></canvas><b>${esc(F.nombre)}</b><small>nivel ${F.nivel}</small></div>`).join('');
       $('#formas').querySelectorAll('.forma').forEach(d => { const i = +d.dataset.i; retratoEn(d.querySelector('canvas'), () => ({ forma: i, color: Datos.perfil() ? Datos.perfil().color : '#c8283c' })); });
     }
     $('#formas').querySelectorAll('.forma').forEach(d => { const i = +d.dataset.i; d.classList.toggle('bloq', i > fi); d.classList.toggle('actual', i === fi); });
