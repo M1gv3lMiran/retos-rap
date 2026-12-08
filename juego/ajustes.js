@@ -1,0 +1,85 @@
+/* =====================================================================
+   Ajustes del combate: todos los valores que se pueden tocar, juntos.
+   La lógica va a 60 ticks por segundo fijos y TODO se cuenta en frames
+   (1 frame = 1/60 s). Distancias en píxeles del mundo (960×480).
+   ===================================================================== */
+const AJUSTES = {
+  /* --- bucle --- */
+  TICKS_POR_SEGUNDO: 60,
+  MAX_TICKS_POR_FRAME: 5,        // si el navegador se atasca, como mucho se ponen al día 5 ticks por dibujo
+  MAX_FRAME_S: .25,              // un frame de pantalla nunca cuenta más de 0,25 s (evita la «espiral de la muerte»)
+
+  /* --- escenario --- */
+  ANCHO: 960, ALTO: 480, SUELO: 410,
+  BORDE: 40,                     // distancia mínima a las paredes
+  SEPARACION: 46,                // distancia mínima entre los dos luchadores (caja de empuje)
+  SEPARACION_RED: 34,
+
+  /* --- movimiento (px por frame) --- */
+  GRAVEDAD: .64,                 // px/frame²
+  SALTO_VY: -13,
+  VEL_BASE: 3.83,                // velocidad andando con 0 en velocidad
+  VEL_POR_PUNTO: .33,            // + por cada punto de velocidad
+  FACTOR_ATRAS: .8,              // andar hacia atrás es más lento
+  CONTROL_AIRE: .08,             // cuánto se corrige la velocidad en el aire cada frame
+  ROZAMIENTO: .86,               // se multiplica cada frame al frenar en el suelo (golpeado, atacando…)
+
+  /* --- golpes: frames de preparación (pre), activos (act) y recuperación (post) --- */
+  GOLPES: {
+    puno:   { pre: 4,  act: 5, post: 8,  alcance: 62,  altura: 85, dano: 7,  empuje: 3.3 },
+    patada: { pre: 9,  act: 6, post: 12, alcance: 82,  altura: 75, dano: 11, empuje: 5.3 },
+    esp:    { pre: 13, act: 8, post: 16, alcance: 104, altura: 85, dano: 22, empuje: 9.3, embestida: 10.7 },
+  },
+  ALCANCE_MIN: 44,               // ningún golpe llega menos que esto (aunque la espada sea corta)
+  REDUCCION_VELOCIDAD: .035,     // cada punto de velocidad acorta los golpes un 3,5 %
+
+  /* --- recibir golpes --- */
+  HITSTOP:   { normal: 4, fuerte: 8, bloqueo: 2 },   // frames congelados al impactar
+  ATURDIDO:  { normal: 16, fuerte: 33 },             // frames en hitstun
+  DESTELLO: 5,                   // frames del destello blanco
+  CHOQUE_BLOQUEO: 12,            // frames que se ve la pose de choque al bloquear
+  DANO_BLOQUEADO: .18,           // fracción del daño que pasa al bloquear
+  EMPUJE_BLOQUEADO: .45,
+  VARIACION_DANO: .1,            // ±10 % de daño (con la semilla del combate)
+  KO_VX: 6.3, KO_VY: -7, LANZA_VY: -6,             // salida despedido
+  CAMARA_LENTA_KO: .25,          // velocidad del tiempo justo tras el K.O. (vuelve a 1 poco a poco)
+
+  /* --- combate --- */
+  DURACION_RONDA: 99,            // segundos de reloj (se cuentan en frames)
+  PAUSA_INICIO: 1.1,             // segundos de «VS / ¡PELEA!» tras construir el escenario
+  BUFFER_BOTON: 12,              // frames que vale una pulsación (fase 2 lo bajará a 3–5)
+
+  /* --- red --- */
+  ENVIO_CADA: 3,                 // ticks entre envíos de estado al rival
+};
+
+/* Generador pseudoaleatorio con semilla (mulberry32): mismo número de
+   semilla y mismas entradas → mismo combate. Solo para la lógica; los
+   efectos visuales pueden usar Math.random. */
+function crearAzar(semilla) {
+  let s = semilla >>> 0;
+  const azar = () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  azar.entre = (a, b) => a + azar() * (b - a);
+  return azar;
+}
+
+/* Frames enteros de un golpe para un luchador: la velocidad los acorta,
+   pero nunca baja de 1 frame por fase. */
+function framesGolpe(nombre, sf) {
+  const G = AJUSTES.GOLPES[nombre];
+  if (!G) return null;
+  const r = v => Math.max(1, Math.round(v * (sf || 1)));
+  const pre = r(G.pre), act = r(G.act), post = r(G.post);
+  return Object.assign({}, G, { pre, act, post, total: pre + act + post });
+}
+// frame data del golpe en curso de f (o null si no está atacando)
+function datosGolpe(f) {
+  if (!AJUSTES.GOLPES[f.estado]) return null;
+  return (f.fd && f.fd[f.estado]) || framesGolpe(f.estado, f.sf);
+}

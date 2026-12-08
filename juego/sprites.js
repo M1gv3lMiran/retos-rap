@@ -51,16 +51,17 @@ const Sprites = (() => {
 
   // estado del combate → [animación, fotograma]
   function pose(f) {
-    const G = Stick.GOLPES[f.estado], t = f.t || 0, sf = f.sf || 1;
+    // f.t cuenta frames de lógica (60 por segundo)
+    const G = datosGolpe(f), t = f.t || 0;
     if (G) {
-      const pre = G.pre * sf, act = (G.pre + G.act) * sf, post = G.post * sf;
-      if (f.estado === 'puno') return ['ATTACK 2', t < pre * .5 ? 0 : t < pre ? 1 : t < pre + G.act * sf * .35 ? 2 : t < act + post * .4 ? 3 : 2];
-      return ['ATTACK 3', t < pre ? 0 : t < pre + G.act * sf * .4 ? 1 : t < act + post * .5 ? 2 : 1];
+      const pre = G.pre, act = G.pre + G.act, post = G.post;
+      if (f.estado === 'puno') return ['ATTACK 2', t <= pre * .5 ? 0 : t <= pre ? 1 : t <= pre + G.act * .35 ? 2 : t <= act + post * .4 ? 3 : 2];
+      return ['ATTACK 3', t <= pre ? 0 : t <= pre + G.act * .4 ? 1 : t <= act + post * .5 ? 2 : 1];
     }
     switch (f.estado) {
       case 'bloq': return ['SHIELD', (f.choque || 0) > 0 ? 1 : 0];
-      case 'dano': return ['HURT', t < .12 ? 0 : 1];
-      case 'ko': return ['DEAD', t < .22 ? 0 : t < .55 ? 1 : 2];
+      case 'dano': return ['HURT', t < 7 ? 0 : 1];
+      case 'ko': return ['DEAD', t < 13 ? 0 : t < 33 ? 1 : 2];
       case 'victoria': return ['SHIELD', 0];
       default: return ['ATTACK 2', 0];
     }

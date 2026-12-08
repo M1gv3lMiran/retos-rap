@@ -170,10 +170,10 @@ const Luchador = (() => {
 
   /* ---------- efectos de ataque: estela del puño, tajo y barrido de patada ---------- */
   function fase(f) {
-    const G = Stick.GOLPES[f.estado];
+    const G = datosGolpe(f);           // en frames
     if (!G) return null;
-    const ini = G.pre * f.sf, fin = (G.pre + G.act) * f.sf + .09;
-    if (f.t < ini - .015 || f.t > fin) return null;
+    const ini = G.pre, fin = G.pre + G.act + 5;
+    if (f.t < ini - 1 || f.t > fin) return null;
     return Math.max(0, (f.t - ini) / (fin - ini));
   }
   function arco(g, c, r0, r1, a0, a1, dir, col, alfa) {
