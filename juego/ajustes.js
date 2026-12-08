@@ -82,7 +82,7 @@ function crearAzar(semilla) {
 /* Carga golpes.json y lo vuelca en AJUSTES (los mismos objetos, para que
    quien ya los tenga referenciados vea los datos). AJUSTES.listo es la
    promesa que hay que esperar antes de empezar un combate. */
-AJUSTES.listo = fetch(new URL('golpes.json', document.currentScript.src))
+AJUSTES.listo = fetch(new URL('golpes.json?v=6', document.currentScript.src))
   .then(r => { if (!r.ok) throw new Error('golpes.json: ' + r.status); return r.json(); })
   .then(d => {
     const limpio = o => Object.fromEntries(Object.entries(o).filter(([k]) => k[0] !== '_'));

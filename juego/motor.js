@@ -505,9 +505,84 @@ const Motor = (() => {
       }
     }
 
+    /* ===== Depuración (F1 mostrar · F2 pausa · F3 avanzar un frame en pausa) =====
+       Cajas de daño (verde) y de golpe (rojo: activa; contorno: aún en arranque),
+       historial de entradas de cada luchador, contador de frames, estado con su
+       frame y fase, y la pose de la hoja que se está dibujando. */
+    const depura = { visible: false, pausa: false, pasos: 0 };
+    const FLECHA = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 5: '·', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
+    const teclaDepura = e => {
+      if (e.code === 'F1') { depura.visible = !depura.visible; if (!depura.visible) depura.pausa = false; }
+      else if (e.code === 'F2' && !red) { depura.pausa = !depura.pausa; depura.visible = true; }    // en red no se puede parar
+      else if (e.code === 'F3' && depura.pausa) depura.pasos++;
+      else return;
+      e.preventDefault();
+    };
+    if (!o.entradaA) addEventListener('keydown', teclaDepura);
+
+    // texto de una línea del historial: dirección + botones pulsados (×frames que se repite)
+    function historial(f, max) {
+      const lineas = [];
+      for (const e of f.ent.historia(AJ.HISTORIAL)) {
+        const b = (e.pulsa.puno ? 'J' : '') + (e.pulsa.patada ? 'K' : '') + (e.pulsa.esp ? 'U' : '') + (e.mant.bloq ? ' L' : '');
+        const txt = FLECHA[e.dir] + ' ' + b + (e.congelado ? ' ❄' : '');
+        const u = lineas[lineas.length - 1];
+        if (u && u.txt === txt && !b.trim()) u.n++; else lineas.push({ txt, n: 1 });
+        if (lineas.length > max) { lineas.pop(); break; }
+      }
+      return lineas;
+    }
+    function faseDe(f) {
+      const g = datosGolpe(f), t = f.t;
+      if (g) return `${f.estado} ${t}/${g.total} · ${t <= g.pre ? 'arranque' : t <= g.pre + g.act ? 'ACTIVO' : 'recuperación'} (${g.pre}/${g.act}/${g.post})`;
+      if (f.estado === 'dano' || f.estado === 'bloq_stun') return `${f.estado} ${t}/${f.aturde}`;
+      return `${f.estado} ${t}`;
+    }
+    function pintarDepuracion() {
+      ctx.save();
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      const caja = (c, relleno, borde, discontinua) => {
+        ctx.setLineDash(discontinua ? [4, 3] : []);
+        if (relleno) { ctx.fillStyle = relleno; ctx.fillRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0); }
+        ctx.strokeStyle = borde; ctx.lineWidth = 1.5; ctx.strokeRect(c.x0, c.y0, c.x1 - c.x0, c.y1 - c.y0);
+      };
+      for (const f of [A, B]) {
+        caja(cajaCuerpo(f), 'rgba(60,255,120,.18)', '#3cff78');
+        const g = datosGolpe(f);
+        if (g && f.t <= g.pre + g.act) {
+          const activo = f.t > g.pre;
+          caja(cajaGolpe(f, g), activo ? 'rgba(255,40,60,.45)' : null, '#ff2840', !activo);
+        }
+        ctx.setLineDash([]); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(f.x - 5, f.y); ctx.lineTo(f.x + 5, f.y); ctx.moveTo(f.x, f.y - 5); ctx.lineTo(f.x, f.y + 5); ctx.stroke();
+      }
+      // paneles de texto
+      ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textBaseline = 'top'; ctx.shadowBlur = 0;
+      const panel = (f, x, alin) => {
+        const pose = typeof Sprites !== 'undefined' ? Sprites.pose(f).join(' #') : '';
+        const filas = [faseDe(f), 'pose: ' + pose, `x ${f.x.toFixed(1)}  vx ${f.vx.toFixed(2)}  vy ${f.vy.toFixed(2)}`, '— entradas (nuevas arriba) —',
+          ...historial(f, 14).map(l => l.txt + (l.n > 1 ? '  ×' + l.n : ''))];
+        ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(alin === 'left' ? x - 6 : x - 236, 84, 242, 16 + filas.length * 14);
+        ctx.textAlign = alin;
+        filas.forEach((t, i) => { ctx.fillStyle = i === 0 ? '#ffd23d' : i < 3 ? '#cfe8ff' : '#ffffff'; ctx.fillText(t, x, 92 + i * 14); });
+      };
+      panel(A, 30, 'left'); panel(B, W - 30, 'right');
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - 150, 84, 300, 46);
+      ctx.fillStyle = depura.pausa ? '#ff5a4a' : '#5fe0ff';
+      ctx.fillText(`tick ${tick} · juego ${ticksJuego}${parada > 0 ? ' · hitstop ' + parada : ''}${depura.pausa ? ' · PAUSA' : ''}`, W / 2, 92);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(red ? 'F1 ocultar (en red no hay pausa)' : 'F1 ocultar · F2 pausa · F3 +1 frame', W / 2, 108);
+      ctx.restore();
+    }
+
     /* --- bucle de pantalla: acumula tiempo real y lo gasta en ticks fijos («Fix Your Timestep») --- */
     function frame(now) {
-      const real = Math.min(AJ.MAX_FRAME_S, Math.max(0, (now - last) / 1000)); last = now;
+      let real = Math.min(AJ.MAX_FRAME_S, Math.max(0, (now - last) / 1000)); last = now;
+      if (depura.pausa) {                        // pausa de depuración: solo avanza con F3, de tick en tick
+        for (; depura.pasos > 0; depura.pasos--) paso();
+        acumulado = 0; alfa = 1;
+        pintar(0); pintarDepuracion();
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       construir += real;
       if (fin) { fin.t += real; lento = Math.min(1, lento + real * .5); }
       acumulado += real * lento;                 // la cámara lenta del K.O. solo frena el acumulador
@@ -516,6 +591,7 @@ const Motor = (() => {
       if (acumulado >= PASO) acumulado %= PASO;  // demasiado atraso: se descarta en vez de acelerar
       alfa = acumulado / PASO;
       pintar(real);
+      if (depura.visible) pintarDepuracion();
       avisarFin();
       raf = requestAnimationFrame(frame);
     }
@@ -524,10 +600,11 @@ const Motor = (() => {
     return Object.assign(api, {
       parar() {
         cancelAnimationFrame(raf);
-        removeEventListener('keydown', abajo); removeEventListener('keyup', arriba);
+        removeEventListener('keydown', abajo); removeEventListener('keyup', arriba); removeEventListener('keydown', teclaDepura);
         tactil.forEach(b => { b.removeEventListener('pointerdown', tOn); b.removeEventListener('pointerup', tOff); b.removeEventListener('pointerleave', tOff); b.removeEventListener('pointercancel', tOff); });
       },
       _estado: () => ({ A, B, fin, tiempo, tick, ticksJuego }),
+      _depura: depura,
       _cajas: f => ({ cuerpo: cajaCuerpo(f), golpe: datosGolpe(f) ? cajaGolpe(f, datosGolpe(f)) : null }),
       // pruebas: avanza n ticks de lógica sin dibujar (el escenario se da por construido)
       _avanzar(n) { construir = esc.DUR; for (let i = 0; i < n; i++) paso(); },
