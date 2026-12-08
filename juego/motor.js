@@ -104,7 +104,7 @@ const Motor = (() => {
       f.fd = {}; for (const n in GOLPES) f.fd[n] = framesGolpe(n, f.sf);   // frame data entera de este luchador
       const Fo = Luchador.FORMAS[f.forma] || {};
       f.mult = (1 + .12 * st.fuerza) * (1 + (Fo.dano || 0)); f.def = Math.min(.45, .045 * st.defensa); f.alc = Fo.alcance || 0;   // largo de la espada de cada etapa (la primera es corta)
-      f.inp = {}; f.prev = {}; f.cola = {}; f.mostrado = f.hp;
+      f.inp = {}; f.ent = Entrada.crear(); f.mostrado = f.hp;   // inp: lo que se mantiene pulsado; ent: buffer de entradas
       f.x0 = f.x; f.y0 = f.y;                // posición en el tick anterior (para interpolar el dibujo)
       f.flash = 0; f.choque = 0; f.aturde = 0;
       return f;
@@ -127,12 +127,12 @@ const Motor = (() => {
 
     /* --- entrada: los eventos solo apuntan; la lógica lee en el siguiente tick --- */
     const TECLAS = { KeyA: 'izq', ArrowLeft: 'izq', KeyD: 'der', ArrowRight: 'der', KeyW: 'salto', ArrowUp: 'salto', Space: 'salto',
-      KeyJ: 'puno', KeyK: 'patada', KeyL: 'bloq', ArrowDown: 'bloq', KeyU: 'esp' };
-    const abajo = e => { const k = TECLAS[e.code]; if (k) { if (!e.repeat) A.cola[k] = tick; A.inp[k] = true; e.preventDefault(); } };
+      KeyS: 'abajo', ArrowDown: 'abajo', KeyJ: 'puno', KeyK: 'patada', KeyL: 'bloq', KeyU: 'esp' };
+    const abajo = e => { const k = TECLAS[e.code]; if (k) { if (!e.repeat) A.ent.apuntar(k); A.inp[k] = true; e.preventDefault(); } };
     const arriba = e => { const k = TECLAS[e.code]; if (k) { A.inp[k] = false; e.preventDefault(); } };
     if (!o.entradaA) { addEventListener('keydown', abajo); addEventListener('keyup', arriba); }
     const tactil = o.entradaA ? [] : [...document.querySelectorAll('#tactil [data-k]')];
-    const tOn = e => { const k = e.currentTarget.dataset.k; A.cola[k] = tick; A.inp[k] = true; e.preventDefault(); };
+    const tOn = e => { const k = e.currentTarget.dataset.k; A.ent.apuntar(k); A.inp[k] = true; e.preventDefault(); };
     const tOff = e => { A.inp[e.currentTarget.dataset.k] = false; e.preventDefault(); };
     tactil.forEach(b => { b.addEventListener('pointerdown', tOn); b.addEventListener('pointerup', tOff); b.addEventListener('pointerleave', tOff); b.addEventListener('pointercancel', tOff); });
 
@@ -157,24 +157,31 @@ const Motor = (() => {
       if (r < .48) i.puno = true; else if (r < .8) i.patada = true; else if (r < .9) ia.retirada = seg(azar.entre(.2, .45)); else ia.bloqueo = seg(azar.entre(.2, .4));
     }
 
+    /* Decide qué hace f este tick a partir de su buffer de entradas.
+       Prioridad: especial > normal > movimiento (bloqueo, andar, saltar). */
     function controlar(f) {
-      // pulsación nueva en este tick, o apuntada hace pocos frames (se consume al usarla)
-      const i = f.inp, pulsa = k => { const ok = (i[k] && !f.prev[k]) || tick - (f.cola[k] ?? -1e9) <= AJ.BUFFER_BOTON; if (ok) delete f.cola[k]; return ok; };
-      if (f.estado === 'ko' || f.estado === 'dano' || GOLPES[f.estado]) { Object.assign(f.prev, i); return; }
-      if (f.enSuelo && i.bloq) { f.estado = 'bloq'; f.vx *= .5; Object.assign(f.prev, i); return; }
-      if (f.estado === 'bloq') f.estado = 'quieto';
-      const dir = (i.der ? 1 : 0) - (i.izq ? 1 : 0);
-      if (f.enSuelo) {
-        f.vx = dir * f.vel * (dir * f.facing < 0 ? AJ.FACTOR_ATRAS : 1);
-        f.estado = dir ? 'andar' : 'quieto';
-        if (pulsa('salto')) { f.vy = AJ.SALTO_VY; f.enSuelo = false; f.estado = 'salto'; f.vx = dir * f.vel; }
-      } else f.vx = lerp(f.vx, dir * f.vel, AJ.CONTROL_AIRE);
+      const E = f.ent, ahora = E.actual(), mant = ahora.mant, dir = ahora.dir;
+      if (f.estado === 'ko' || f.estado === 'dano' || GOLPES[f.estado]) return;   // ocupado: lo pulsado espera en el buffer
       const atacar = n => { f.estado = n; f.t = 0; f.golpeo = false; };
-      if (pulsa('esp') && f.energia >= 100) { f.energia = 0; atacar('esp'); }
-      else if (pulsa('patada')) atacar('patada');
-      else if (pulsa('puno')) atacar('puno');
-      if (GOLPES[f.estado] && f.enSuelo) f.vx = 0;
-      Object.assign(f.prev, i);
+      // 1) especial: ↓↘→ + botón, o U, con la barra llena
+      if (f.energia >= 100) {
+        const M = AJ.MOVIMIENTOS.esp, b = M.botones.find(k => E.hayBoton(k));
+        if (b && E.movimiento(M.secuencia, M.ventana, M.saltables)) { E.boton(b); E.consumir(); f.energia = 0; atacar('esp'); }
+        else if (E.boton('esp')) { f.energia = 0; atacar('esp'); }
+      }
+      // 2) normales
+      if (!GOLPES[f.estado]) { if (E.boton('patada')) atacar('patada'); else if (E.boton('puno')) atacar('puno'); }
+      if (GOLPES[f.estado]) { if (f.enSuelo) f.vx = 0; return; }
+      // 3) movimiento: las direcciones solo cuentan mientras se mantienen
+      if (f.enSuelo && mant.bloq) { f.estado = 'bloq'; f.vx *= .5; return; }
+      if (f.estado === 'bloq') f.estado = 'quieto';
+      const x = dir % 3 === 0 ? 1 : dir % 3 === 1 ? -1 : 0;      // 6/9/3 adelante, 4/7/1 atrás
+      const vx = x * f.facing * f.vel;
+      if (f.enSuelo) {
+        f.vx = vx * (x < 0 ? AJ.FACTOR_ATRAS : 1);
+        f.estado = x ? 'andar' : 'quieto';
+        if (dir >= 7) { f.vy = AJ.SALTO_VY; f.enSuelo = false; f.estado = 'salto'; f.vx = vx; }   // 7/8/9: salto atrás/recto/adelante
+      } else f.vx = lerp(f.vx, vx, AJ.CONTROL_AIRE);
     }
 
     /* --- golpes --- */
@@ -293,8 +300,10 @@ const Motor = (() => {
       tick++;
       if (o.entradaA) {                          // entrada grabada/simulada (pruebas)
         const e = o.entradaA(tick) || {};
-        for (const k of ['izq', 'der', 'salto', 'puno', 'patada', 'bloq', 'esp']) A.inp[k] = !!e[k];
+        for (const k of ['izq', 'der', 'salto', 'abajo', 'puno', 'patada', 'bloq', 'esp']) A.inp[k] = !!e[k];
       }
+      // el buffer apunta también durante el hitstop (esos frames no gastan la ventana de los botones)
+      A.ent.registrar(tick, A.inp, A.facing, parada > 0);
       for (const f of [A, B]) { if (f.flash > 0) f.flash--; if (f.choque > 0) f.choque--; }
       if (red && ++envio >= AJ.ENVIO_CADA) {
         envio = 0;
@@ -308,8 +317,8 @@ const Motor = (() => {
       else if (!fin) {
         if (--tiempo <= 0) { tiempo = 0; acabar(A.hp / A.hpMax >= B.hp / B.hpMax, 'TIEMPO'); }
         controlar(A);
-        if (!red) { pensar(); controlar(B); }
-      } else { A.inp = {}; A.cola = {}; B.inp = {}; for (const f of [A, B]) if (f.estado === 'andar' || f.estado === 'bloq') { f.estado = 'quieto'; f.vx = 0; } }
+        if (!red) { pensar(); B.ent.registrar(tick, B.inp, B.facing, false); controlar(B); }
+      } else { A.inp = {}; B.inp = {}; for (const f of [A, B]) if (f.estado === 'andar' || f.estado === 'bloq') { f.estado = 'quieto'; f.vx = 0; } }
       fisica(A, B, true);
       if (red) { aplicarRemoto(); fisica(B, A, false); } else fisica(B, A, true);
       mover_rafagas();

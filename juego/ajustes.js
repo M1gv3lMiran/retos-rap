@@ -47,7 +47,14 @@ const AJUSTES = {
   /* --- combate --- */
   DURACION_RONDA: 99,            // segundos de reloj (se cuentan en frames)
   PAUSA_INICIO: 1.1,             // segundos de «VS / ¡PELEA!» tras construir el escenario
-  BUFFER_BOTON: 12,              // frames que vale una pulsación (fase 2 lo bajará a 3–5)
+
+  /* --- entrada --- */
+  HISTORIAL: 32,                 // frames que guarda el buffer circular de cada luchador
+  BUFFER_BOTON: 4,               // frames que vale una pulsación de botón (sin contar hitstop)
+  // movimientos de palanca, en numpad relativo a donde mira (6 = adelante)
+  MOVIMIENTOS: {
+    esp: { secuencia: [2, 3, 6], saltables: [3], ventana: 10, botones: ['puno', 'patada'] },   // ↓↘→ + J/K (con la barra llena)
+  },
 
   /* --- red --- */
   ENVIO_CADA: 3,                 // ticks entre envíos de estado al rival
