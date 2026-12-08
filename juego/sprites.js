@@ -62,11 +62,29 @@ const Sprites = (() => {
       case 'bloq': return ['SHIELD', (f.choque || 0) > 0 ? 1 : 0];
       case 'bloq_stun': return ['SHIELD', 1];
       case 'agachado': return ['SHIELD', 0];             // provisional (fase 5: pose propia)
-      case 'dano': return ['HURT', t < 7 ? 0 : 1];
+      case 'dano': {                                     // golpe al cuerpo o agachado: empieza ya doblado
+        const z = f.reaccion && f.reaccion.zona;
+        return ['HURT', z === 'alta' ? (t < 7 ? 0 : 1) : 1];
+      }
       case 'ko': return ['DEAD', t < 13 ? 0 : t < 33 ? 1 : 2];
       case 'victoria': return ['SHIELD', 0];
       default: return ['ATTACK 2', 0];
     }
+  }
+
+  /* Reacción al daño según la zona y la fuerza del golpe (f.reaccion lo pone el motor):
+     - alta  (cabeza): la cabeza va hacia atrás → el cuerpo gira hacia atrás desde los pies
+     - media (cuerpo): se dobla hacia delante y retrocede
+     - baja  (agachado): se aplasta
+     Máxima en los primeros frames (y durante todo el hitstop) y vuelve en el resto del hitstun.
+     Se dibuja girando el lienzo desde los pies; +x es «hacia donde mira». */
+  function reaccion(g, f, P) {
+    if (f.estado !== 'dano' || !f.reaccion) return;
+    const { zona, k } = f.reaccion, dur = Math.max(4, (f.aturde || 16) * .85);
+    const p = f.t <= 2 ? 1 : Math.max(0, 1 - (f.t - 2) / dur), e = p * p * (3 - 2 * p) * k;   // suavizado
+    if (zona === 'alta') { g.translate(-3 * P * e, 0); g.rotate(-.26 * e); }
+    else if (zona === 'media') { g.translate(-4 * P * e, 0); g.rotate(.14 * e); g.scale(1, 1 - .07 * e); }
+    else { g.translate(-2 * P * e, 0); g.scale(1 + .04 * e, 1 - .16 * e); }
   }
 
   function dibujar(g, f, reloj, F, ESC) {
@@ -92,6 +110,7 @@ const Sprites = (() => {
     // aplastado provisional desde los pies (fase 5 pondrá poses propias)
     const aplasta = f.estado === 'agachado' ? .78 : f.estado === 'salto_ini' || f.estado === 'aterriza' ? .9 : 1;
     if (aplasta !== 1) g.scale(1, aplasta);
+    reaccion(g, f, P);
     if (f.estado === 'esp') { g.shadowColor = '#ffb347'; g.shadowBlur = 24 + Math.sin(reloj * 6) * 4; }   // golpe fuerte
     g.drawImage(img, fr.x, fr.y, fr.w, fr.h, Math.round(-fr.ax * P), -fr.h * P, fr.w * P, fr.h * P);
     g.restore();

@@ -30,7 +30,7 @@ const AJUSTES = {
   REDUCCION_VELOCIDAD: .035,     // cada punto de velocidad acorta los golpes un 3,5 %
 
   /* --- recibir golpes --- */
-  HITSTOP:   { normal: 4, fuerte: 8, bloqueo: 2 },   // frames congelados al impactar
+  HITSTOP_BLOQUEO: .6,           // al bloquear, el hitstop del golpe se multiplica por esto
   DESTELLO: 5,                   // frames del destello blanco
   CHOQUE_BLOQUEO: 12,            // frames que se ve la pose de choque al bloquear
   DANO_BLOQUEADO: .18,           // fracción del daño que pasa al bloquear
@@ -38,6 +38,14 @@ const AJUSTES = {
   VARIACION_DANO: .1,            // ±10 % de daño (con la semilla del combate)
   KO_VX: 6.3, KO_VY: -7, LANZA_VY: -6,             // salida despedido
   CAMARA_LENTA_KO: .25,          // velocidad del tiempo justo tras el K.O. (vuelve a 1 poco a poco)
+
+  /* --- impacto (fase 4) --- */
+  TEMBLOR_PANTALLA: true,        // temblor de pantalla en golpes fuertes (false para quitarlo)
+  TEMBLOR_PX: 9,                 // intensidad del temblor (px de pantalla)
+  VIBRA_GOLPEADO: 3,             // px que vibra el golpeado mientras dura el hitstop
+  CHISPAS: [0, 10, 18, 34],      // nº de chispas por fuerza (1 ligero, 2 medio, 3 fuerte)
+  REACCION: [0, .55, .8, 1.25],  // cuánto se exagera la reacción de daño por fuerza
+  SONIDO: true, VOLUMEN: .5,
 
   /* --- combate --- */
   DURACION_RONDA: 99,            // segundos de reloj (se cuentan en frames)

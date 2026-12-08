@@ -120,6 +120,7 @@ const Motor = (() => {
     let tick = 0;                           // ticks totales (incluye los congelados por hitstop)
     let ticksJuego = 0;                     // ticks en los que el juego avanzó (reloj de animaciones)
     let parada = 0;                         // hitstop: frames congelados tras un impacto
+    let golpeado = null;                    // quién recibió el último impacto (vibra durante el hitstop)
     let temblor = 0, lento = 1, construir = 0, fin = null, raf = 0, last = performance.now(), envio = 0, alfa = 0;
     let tiempo = AJ.DURACION_RONDA * AJ.TICKS_POR_SEGUNDO;                       // frames de ronda
     let inicio = Math.round((esc.DUR + AJ.PAUSA_INICIO) * AJ.TICKS_POR_SEGUNDO);  // frames de presentación
@@ -129,7 +130,7 @@ const Motor = (() => {
     /* --- entrada: los eventos solo apuntan; la lógica lee en el siguiente tick --- */
     const TECLAS = { KeyA: 'izq', ArrowLeft: 'izq', KeyD: 'der', ArrowRight: 'der', KeyW: 'salto', ArrowUp: 'salto', Space: 'salto',
       KeyS: 'abajo', ArrowDown: 'abajo', KeyJ: 'puno', KeyK: 'patada', KeyL: 'bloq', KeyU: 'esp' };
-    const abajo = e => { const k = TECLAS[e.code]; if (k) { if (!e.repeat) A.ent.apuntar(k); A.inp[k] = true; e.preventDefault(); } };
+    const abajo = e => { const k = TECLAS[e.code]; if (k) { Sonido.iniciar(); if (!e.repeat) A.ent.apuntar(k); A.inp[k] = true; e.preventDefault(); } };
     const arriba = e => { const k = TECLAS[e.code]; if (k) { A.inp[k] = false; e.preventDefault(); } };
     if (!o.entradaA) { addEventListener('keydown', abajo); addEventListener('keyup', arriba); }
     const tactil = o.entradaA ? [] : [...document.querySelectorAll('#tactil [data-k]')];
@@ -203,41 +204,51 @@ const Motor = (() => {
     }
 
     /* --- golpes --- */
-    // las partículas son solo visuales: van en px/s y usan Math.random
-    function chispazo(x, y, dir, color, n, blanco) {
-      for (let k = 0; k < n; k++) parts.push({ x, y, vx: dir * rnd(40, 420) + rnd(-80, 80), vy: rnd(-380, 120), vida: rnd(.25, .6), c: blanco ? '#ffffff' : color, s: Math.random() < .35 ? 2 : 1 });
-      impactos.push({ x, y, t: 0, c: blanco ? '#ffffff' : '#ffd23d', grande: n > 20 });
+    // chispas e impacto proporcionales a la fuerza (solo visual: Math.random, px/s)
+    function chispazo(x, y, dir, color, fuerza, bloqueado) {
+      const n = bloqueado ? 6 : AJ.CHISPAS[fuerza] || 10, v = bloqueado ? .6 : .55 + .3 * fuerza;
+      for (let k = 0; k < n; k++) parts.push({ x, y, vx: dir * rnd(40, 420) * v + rnd(-80, 80), vy: rnd(-380, 120) * v, vida: rnd(.25, .45 + .1 * fuerza), c: bloqueado ? '#ffffff' : k % 3 ? color : '#fff6c8', s: Math.random() < .2 + .12 * fuerza ? 2 : 1 });
+      impactos.push({ x, y, t: 0, c: bloqueado ? '#ffffff' : '#ffd23d', tam: bloqueado ? .7 : .6 + .35 * fuerza, rayas: !bloqueado && fuerza >= 3, dir });
     }
-    // recibe un golpe: el defensor decide si lo bloquea y cuánto le quita
-    function recibir(de, bruto, empuje, dir, especial, px, py, color, aturde, bloqueo) {
+    // efectos de un impacto, iguales en los dos lados de la red
+    function efectos(de, g, dir, px, py, color, bloqueado) {
+      chispazo(px, py, dir, color, g.fuerza, bloqueado);
+      if (!o.sinBucle) Sonido.golpe(g.fuerza, bloqueado);
+      if (AJ.TEMBLOR_PANTALLA && !bloqueado && g.fuerza >= 3) temblor = Math.max(temblor, AJ.TEMBLOR_PX);
+      parada = Math.max(parada, bloqueado ? Math.round(g.hitstop * AJ.HITSTOP_BLOQUEO) : g.hitstop);
+      golpeado = de;
+    }
+    // recibe un golpe: el defensor decide si lo bloquea y cuánto le quita. g: datos del golpe
+    function recibir(de, bruto, g, dir, px, py, color) {
       if (de.estado === 'ko' || fin) return 0;
       const bloquea = (de.estado === 'bloq' || de.estado === 'bloq_stun') && dir * de.facing < 0;
       let d = bruto * (1 - de.def) * (bloquea ? AJ.DANO_BLOQUEADO : 1);
       if (!de.enSuelo && !bloquea) d *= 1.1;
       de.hp = Math.max(0, de.hp - d);
-      de.vx = dir * empuje * (bloquea ? AJ.EMPUJE_BLOQUEADO : 1);
+      de.vx = dir * g.empuje * (bloquea ? AJ.EMPUJE_BLOQUEADO : 1);
       de.energia = Math.min(100, de.energia + d * 1.3);
-      chispazo(px, py, dir, color, bloquea ? 6 : especial ? 34 : 16, bloquea);
-      numeros.push({ x: de.x, y: de.y - 150, txt: bloquea ? 'BLOQUEO' : String(Math.round(d)), vida: .9, c: bloquea ? '#ffffff' : '#ffd23d' });
-      temblor = Math.max(temblor, bloquea ? 3 : especial ? 16 : 7);
-      if (!bloquea) de.flash = AJ.DESTELLO; else de.choque = AJ.CHOQUE_BLOQUEO;
-      parada = Math.max(parada, bloquea ? AJ.HITSTOP.bloqueo : especial ? AJ.HITSTOP.fuerte : AJ.HITSTOP.normal);
-      if (de.hp <= 0) { cambiar(de, 'ko'); de.vy = AJ.KO_VY; de.enSuelo = false; de.vx = dir * AJ.KO_VX; lento = AJ.CAMARA_LENTA_KO; }
-      else if (bloquea) { cambiar(de, 'bloq_stun'); de.aturde = bloqueo; }                       // blockstun
-      else { cambiar(de, 'dano'); de.aturde = aturde; if (especial) { de.vy = AJ.LANZA_VY; de.enSuelo = false; } }   // hitstun
+      efectos(de, g, dir, px, py, color, bloquea);
+      numeros.push({ x: de.x, y: de.y - 150, txt: bloquea ? 'BLOQUEO' : String(Math.round(d)), vida: .9, c: bloquea ? '#ffffff' : '#ffd23d', tam: bloquea ? 1 : .85 + .2 * g.fuerza });
+      if (!bloquea) {
+        de.flash = AJ.DESTELLO;
+        // reacción según dónde da y con qué fuerza (la dibuja sprites.js)
+        de.reaccion = { zona: de.estado === 'agachado' ? 'baja' : g.zona, k: AJ.REACCION[g.fuerza] || 1 };
+      } else de.choque = AJ.CHOQUE_BLOQUEO;
+      if (de.hp <= 0) { cambiar(de, 'ko'); de.vy = AJ.KO_VY; de.enSuelo = false; de.vx = dir * AJ.KO_VX; lento = AJ.CAMARA_LENTA_KO; if (AJ.TEMBLOR_PANTALLA) temblor = AJ.TEMBLOR_PX * 1.3; }
+      else if (bloquea) { cambiar(de, 'bloq_stun'); de.aturde = g.bloqueo; }                       // blockstun
+      else { cambiar(de, 'dano'); de.aturde = g.aturde; if (g.fuerza >= 3) { de.vy = AJ.LANZA_VY; de.enSuelo = false; } }   // hitstun
       return d;
     }
-    function conecta(at, de, g, px, py, especial) {
+    function conecta(at, de, g, px, py) {
       const v = AJ.VARIACION_DANO, bruto = g.dano * at.mult * azar.entre(1 - v, 1 + v), dir = at.facing;
       at.energia = Math.min(100, at.energia + bruto * 2.2);
       if (red && de === B) {                      // el rival calcula su propio daño; aquí solo efectos
-        red.enviar('g', { b: bruto, e: g.empuje, s: especial ? 1 : 0, a: g.aturde, k: g.bloqueo });
-        chispazo(px, py, dir, at.color, especial ? 30 : 14, false);
-        temblor = Math.max(temblor, especial ? 12 : 5);
-        de.flash = AJ.DESTELLO; parada = Math.max(parada, especial ? AJ.HITSTOP.fuerte : AJ.HITSTOP.normal);
+        red.enviar('g', { b: bruto, e: g.empuje, a: g.aturde, k: g.bloqueo, z: g.fuerza, h: g.hitstop, y: g.zona });
+        efectos(de, g, dir, px, py, at.color, de.estado === 'bloq' || de.estado === 'bloq_stun');
+        de.flash = AJ.DESTELLO;
         return;
       }
-      recibir(de, bruto, g.empuje, dir, especial, px, py, at.color, g.aturde, g.bloqueo);
+      recibir(de, bruto, g, dir, px, py, at.color);
       if (de.hp <= 0) acabar(at === A, 'K.O.');
     }
 
@@ -266,7 +277,7 @@ const Motor = (() => {
           if (chocan(hb, cajaCuerpo(otro))) {
             f.golpeo = true;
             const px = f.facing > 0 ? Math.max(hb.x0, otro.x - 12) : Math.min(hb.x1, otro.x + 12);   // la chispa sale en el cuerpo del rival
-            conecta(f, otro, g, px, f.y - g.altura, f.estado === 'esp');
+            conecta(f, otro, g, px, f.y - g.altura);
           }
         }
         if (f.t >= g.total) cambiar(f, f.enSuelo ? 'quieto' : 'salto');
@@ -307,7 +318,7 @@ const Motor = (() => {
         const obj = r.dueno === A ? B : A;
         const local = !red || r.dueno === A;        // en red solo comprueba sus ráfagas
         if (obj.estado !== 'ko' && Math.abs(r.x - obj.x) < 24 && r.y > obj.y - 110 && r.y < obj.y + 5) {
-          if (local) conecta(r.dueno, obj, framesGolpe('esp', r.dueno.sf), r.x, r.y, true);
+          if (local) conecta(r.dueno, obj, framesGolpe('esp', r.dueno.sf), r.x, r.y);
           rafagas.splice(i, 1); continue;
         }
         if (r.vida <= 0 || r.x < -20 || r.x > W + 20) rafagas.splice(i, 1);
@@ -334,7 +345,7 @@ const Motor = (() => {
         if (tipo === 'e') remoto = d;
         else if (tipo === 'g') {
           const dir = A.x >= B.x ? 1 : -1;
-          recibir(A, d.b, d.e, dir, !!d.s, A.x - dir * 10, A.y - 70, B.color, d.a || 16, d.k || 10);
+          recibir(A, d.b, { empuje: d.e, aturde: d.a || 16, bloqueo: d.k || 10, fuerza: d.z || (d.s ? 3 : 1), hitstop: d.h || 7, zona: d.y || 'media' }, dir, A.x - dir * 10, A.y - 70, B.color);
           if (A.hp <= 0) { red.enviar('ko', {}); acabar(false, 'K.O.'); }
         } else if (tipo === 'ko') { if (B.hp > 0) B.hp = 0; if (B.estado !== 'ko') B.t = 0; B.estado = 'ko'; acabar(true, 'K.O.'); }
         else if (tipo === 'salir') { acabar(true, 'ABANDONO'); }
@@ -351,6 +362,7 @@ const Motor = (() => {
       // el buffer apunta también durante el hitstop (esos frames no gastan la ventana de los botones)
       A.ent.registrar(tick, A.inp, A.facing, parada > 0);
       for (const f of [A, B]) { if (f.flash > 0) f.flash--; if (f.choque > 0) f.choque--; }
+      if (parada <= 1) golpeado = null;
       if (red && ++envio >= AJ.ENVIO_CADA) {
         envio = 0;
         red.enviar('e', { x: Math.round(A.x), y: Math.round(A.y), vx: +A.vx.toFixed(2), vy: +A.vy.toFixed(2), f: A.facing, e: A.estado, t: A.t, hp: Math.round(A.hp * 10) / 10, en: Math.round(A.energia) });
@@ -386,6 +398,7 @@ const Motor = (() => {
       for (const f of orden) {
         const x = f.x, y = f.y;
         f.x = lerp(f.x0, x, k); f.y = lerp(f.y0, y, k);      // posición suave solo para pintar
+        if (f === golpeado && parada > 0) f.x += (Math.floor(performance.now() / 33) % 2 ? 1 : -1) * AJ.VIBRA_GOLPEADO;   // vibra en el hitstop
         f.yBase = SUELO;
         if (typeof Sprites === 'undefined') Stick.animar(f, dtv, r);
         Luchador.dibujar(g2, f, Stick.articulaciones(f), r);
@@ -403,10 +416,14 @@ const Motor = (() => {
       for (let i = impactos.length - 1; i >= 0; i--) {
         const m = impactos[i]; m.t += dtv || .004; const kk = m.t / .2;
         if (kk >= 1) { impactos.splice(i, 1); continue; }
-        const x = m.x * Luchador.ESC, y = m.y * Luchador.ESC, R = (m.grande ? 18 : 11) * Luchador.K * (.4 + kk);
+        const x = m.x * Luchador.ESC, y = m.y * Luchador.ESC, R = 15 * (m.tam || 1) * Luchador.K * (.4 + kk);
         g2.globalAlpha = 1 - kk;
         for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 + m.x, l = j % 2 ? R * .55 : R; Luchador.trazo(g2, [x + Math.cos(a) * l * .3, y + Math.sin(a) * l * .3], [x + Math.cos(a) * l, y + Math.sin(a) * l], j % 2 ? 1 : 2, j % 2 ? m.c : '#ffffff'); }
-        if (kk < .35) Luchador.circulo(g2, [x, y], 6 * Luchador.S * (1 - kk), '#ffffff');
+        if (kk < .35) Luchador.circulo(g2, [x, y], 6 * (m.tam || 1) * Luchador.S * (1 - kk), '#ffffff');
+        if (m.rayas && kk < .6) for (let j = -2; j <= 2; j++) {           // golpe fuerte: rayas de velocidad hacia atrás
+          const yy = y + j * 7 * Luchador.K, l = (60 - Math.abs(j) * 12) * Luchador.K * (1 - kk);
+          Luchador.trazo(g2, [x + m.dir * 6 * Luchador.K, yy], [x + m.dir * (6 * Luchador.K + l), yy], 2, '#ffffff');
+        }
       }
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i]; p.vida -= dtv; if (p.vida <= 0) { parts.splice(i, 1); continue; }
@@ -462,12 +479,16 @@ const Motor = (() => {
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       let ox = 0, oy = 0;
-      if (temblor > 0) { ox = rnd(-temblor, temblor); oy = rnd(-temblor, temblor) * .6; temblor = Math.max(0, temblor - real * 60); }
+      if (temblor > 0) {                          // temblor de pantalla: oscila y se apaga en ~0,3 s
+        const t = performance.now() / 1000;
+        ox = Math.sin(t * 90) * temblor; oy = Math.cos(t * 71) * temblor * .6;
+        temblor = Math.max(0, temblor - real * AJ.TEMBLOR_PX * 3.5);
+      }
       ctx.drawImage(lo, Math.round(ox), Math.round(oy), W, H);
       ctx.drawImage(lo2, Math.round(ox), Math.round(oy), W, H);
-      ctx.textAlign = 'center'; ctx.font = '700 24px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
       for (let i = numeros.length - 1; i >= 0; i--) {
-        const n = numeros[i]; n.vida -= real; if (n.vida <= 0) { numeros.splice(i, 1); continue; }
+        const n = numeros[i]; ctx.font = `700 ${Math.round(24 * (n.tam || 1))}px "Chakra Petch", sans-serif`; n.vida -= real; if (n.vida <= 0) { numeros.splice(i, 1); continue; }
         n.y -= real * 60; ctx.globalAlpha = Math.min(1, n.vida * 2); ctx.fillStyle = '#000'; ctx.fillText(n.txt, n.x + 2, n.y + 2); ctx.fillStyle = n.c; ctx.fillText(n.txt, n.x, n.y);
       }
       ctx.globalAlpha = 1;

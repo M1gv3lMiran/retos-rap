@@ -11,6 +11,9 @@
     "empuje": "px/frame con los que sale despedido el rival",
     "aturde": "frames de hitstun del rival si le da",
     "bloqueo": "frames de blockstun del rival si lo bloquea",
+    "fuerza": "1 ligero, 2 medio, 3 fuerte: escala chispas, sonido, temblor y reacción",
+    "hitstop": "frames que se congela el juego al dar (al bloquear: este valor × HITSTOP_BLOQUEO de ajustes.js)",
+    "zona": "dónde da: 'alta' (cabeza, echa la cabeza atrás) o 'media' (cuerpo, se dobla); contra un agachado siempre es 'baja'",
     "cancelar": "ventana de cancelación: desde el primer frame activo hasta 'tras_activo' frames después del último; 'a' = golpes a los que se puede cancelar; 'si_contacto' = solo si ha tocado (golpe o bloqueo)"
   },
   "golpes": {
@@ -18,18 +21,21 @@
       "pre": 4, "act": 5, "post": 8,
       "alcance": 62, "altura": 85, "grosor": 8,
       "dano": 7, "empuje": 3.3, "aturde": 16, "bloqueo": 10,
+      "fuerza": 1, "hitstop": 7, "zona": "alta",
       "cancelar": { "tras_activo": 6, "si_contacto": true, "a": ["patada", "esp"] }
     },
     "patada": {
       "pre": 9, "act": 6, "post": 12,
       "alcance": 82, "altura": 75, "grosor": 8,
-      "dano": 11, "empuje": 5.3, "aturde": 16, "bloqueo": 12,
+      "dano": 11, "empuje": 5.3, "aturde": 18, "bloqueo": 12,
+      "fuerza": 2, "hitstop": 10, "zona": "media",
       "cancelar": { "tras_activo": 5, "si_contacto": true, "a": ["esp"] }
     },
     "esp": {
       "pre": 13, "act": 8, "post": 16,
       "alcance": 104, "altura": 85, "grosor": 8,
       "dano": 22, "empuje": 9.3, "aturde": 33, "bloqueo": 16,
+      "fuerza": 3, "hitstop": 13, "zona": "media",
       "embestida": 10.7
     }
   },
